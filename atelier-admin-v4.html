@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier — Admin Portal v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0f0d0c;--bg2:#161210;--surface:#1e1915;--surface2:#262018;--surface3:#2e2820;
+  --gold:#c9963a;--gold-lt:#e4b860;--gold-dk:#9e7220;
+  --ember:#d4622a;--ember-lt:#e8824a;
+  --sage:#4a7b5a;--sage-lt:#62a878;
+  --sky:#3a7fc9;--sky-lt:#5ba0e8;
+  --cream:#f2ead8;--cream2:#e8dfc8;
+  --text:#f0e8d8;--text2:#b8aa94;--text3:#7a6e5c;
+  --border:rgba(201,150,58,0.18);--border2:rgba(201,150,58,0.08);
+  --radius:14px;--radius-sm:9px;--radius-lg:22px;
+  --tr:.26s cubic-bezier(.22,1,.36,1);--tr-fast:.16s cubic-bezier(.22,1,.36,1);
+  --shadow-sm:0 2px 16px rgba(0,0,0,0.3);--shadow:0 8px 40px rgba(0,0,0,0.5);
+  --glow:0 0 36px rgba(201,150,58,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;display:flex}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-brand{padding:0 22px 28px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.brand-script{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+.brand-sub{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 22px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all var(--tr-fast);border:none;background:transparent;width:100%;text-align:left;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:rgba(201,150,58,0.06)}
+.nav-item.active{color:var(--gold);background:rgba(201,150,58,0.1);border-left-color:var(--gold);font-weight:600}
+.nav-ico{font-size:15px;width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:16px 22px 0;border-top:1px solid var(--border)}
+.admin-chip{font-size:10px;color:var(--text3);letter-spacing:.08em}
+
+/* ── MAIN ── */
+.main{margin-left:220px;flex:1;min-height:100vh}
+.top-bar{position:sticky;top:0;z-index:50;background:rgba(15,13,12,0.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.top-bar-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text)}
+.top-bar-right{display:flex;align-items:center;gap:12px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--sage-lt);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.status-txt{font-size:11.5px;color:var(--text3)}
+.content{padding:28px 32px 60px}
+
+/* ── PAGE ENTER ── */
+.page-enter{animation:page-in .35s cubic-bezier(.22,1,.36,1) both}
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── SECTION HEADING ── */
+.section-header{margin-bottom:24px}
+.section-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--text3)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-sm)}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+
+/* ── STAT CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;transition:border-color var(--tr)}
+.stat-card:hover{border-color:rgba(201,150,58,0.4)}
+.stat-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.stat-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--gold);margin-bottom:2px}
+.stat-sub{font-size:11px;color:var(--text3)}
+.stat-card.blue .stat-value{color:var(--sky-lt)}
+.stat-card.green .stat-value{color:var(--sage-lt)}
+.stat-card.red .stat-value{color:var(--ember-lt)}
+
+/* ── ORDERS TABLE ── */
+.orders-table{width:100%;border-collapse:collapse}
+.orders-table th{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.orders-table td{padding:12px 12px;font-size:12.5px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.orders-table tr:last-child td{border-bottom:none}
+.orders-table tr:hover td{background:rgba(201,150,58,0.04)}
+.order-id-cell{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)}
+.table-badge{font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:5px;display:inline-block}
+.badge-pending{background:rgba(201,150,58,0.15);color:var(--gold-lt)}
+.badge-paid{background:rgba(74,123,90,0.15);color:var(--sage-lt)}
+.badge-cooking{background:rgba(212,98,42,0.15);color:var(--ember-lt)}
+.badge-low{background:rgba(228,184,96,0.18);color:var(--gold-lt)}
+.badge-out{background:rgba(212,98,42,0.2);color:var(--ember-lt)}
+.badge-ok{background:rgba(74,123,90,0.15);color:var(--sage-lt)}
+.status-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-family:'Outfit',sans-serif;font-size:11.5px;cursor:pointer;outline:none}
+.pay-btn{padding:5px 11px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;transition:all var(--tr-fast)}
+.pay-btn:hover{border-color:var(--sage-lt);color:var(--sage-lt);background:rgba(74,123,90,0.1)}
+.pay-btn.paid{border-color:var(--sage-lt);color:var(--sage-lt);cursor:default}
+
+/* ── FORMS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.single{grid-template-columns:1fr}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr}
+.form-row.quad{grid-template-columns:1fr 1fr 1fr 1fr}
+.form-group label{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;transition:border-color var(--tr),background var(--tr);caret-color:var(--gold)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);background:var(--surface3)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--text3)}
+.form-group select option{background:var(--bg2)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-check{display:flex;align-items:center;gap:8px}
+.form-check input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold)}
+.form-check label{font-size:12.5px;color:var(--text2);letter-spacing:normal;text-transform:none;cursor:pointer}
+
+/* ── BUTTONS ── */
+.btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold-dk),var(--gold));color:#1a1200;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all var(--tr);box-shadow:0 4px 16px rgba(201,150,58,0.25)}
+.btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,150,58,0.4)}
+.btn-gold:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all var(--tr-fast)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,150,58,0.08)}
+.btn-danger{padding:5px 10px;border-radius:6px;border:1px solid rgba(212,98,42,0.25);background:transparent;color:var(--ember);font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;transition:all var(--tr-fast)}
+.btn-danger:hover{background:rgba(212,98,42,0.12);border-color:var(--ember)}
+.btn-sky{padding:6px 14px;border-radius:7px;border:1px solid rgba(58,127,201,0.3);background:rgba(58,127,201,0.12);color:var(--sky-lt);font-family:'Outfit',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;transition:all var(--tr-fast)}
+.btn-sky:hover{background:rgba(58,127,201,0.22);border-color:var(--sky-lt)}
+.btn-spinner{width:15px;height:15px;border:2px solid rgba(26,18,0,0.3);border-top-color:#1a1200;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── ANALYTICS ── */
+.chart-stable-container{height:200px;width:100%;position:relative}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.analytics-grid.three{grid-template-columns:1fr 1fr 1fr}
+.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-sm)}
+.chart-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+.top-items-list{display:flex;flex-direction:column;gap:12px}
+.top-item-row{padding:2px 0}
+.top-item-rank{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--gold-dk);min-width:26px}
+.top-item-name{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.top-item-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-left:auto}
+.top-item-bar{height:5px;border-radius:4px;margin-top:7px;background:linear-gradient(90deg,var(--gold-dk),var(--gold));min-width:6px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+/* ── REVIEWS ── */
+.reviews-summary{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-sm)}
+.reviews-all-list{display:flex;flex-direction:column;gap:0}
+.review-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border2)}
+.review-row:last-child{border-bottom:none}
+.rev-item{font-size:13px;font-weight:600;color:var(--text);min-width:120px}
+.rev-stars{display:flex;gap:2px}
+.rev-star{font-size:13px;color:var(--text3)}
+.rev-star.lit{color:var(--gold)}
+.rev-text{font-size:12px;color:var(--text2);font-style:italic}
+.rev-meta{font-size:10.5px;color:var(--text3);margin-left:auto;white-space:nowrap}
+
+/* ── STORY GRID ── */
+.story-section .section-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.story-grid{columns:3;column-gap:16px;margin-bottom:24px}
+.story-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px;overflow:hidden;break-inside:avoid;display:inline-block;width:100%;transition:border-color var(--tr),transform var(--tr);position:relative}
+.story-card:hover{border-color:rgba(201,150,58,0.4);transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,0.4)}
+.story-card-img{width:100%;display:block;object-fit:cover}
+.story-card-img.tall{height:240px}
+.story-card-img.med{height:160px}
+.story-card-img.short{height:110px}
+.story-card-body{padding:14px 16px 16px}
+.story-type-tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:8px}
+.tag-post{background:rgba(201,150,58,0.15);color:var(--gold-lt)}
+.tag-event{background:rgba(100,140,255,0.15);color:#8aabff}
+.tag-notice{background:rgba(212,98,42,0.15);color:var(--ember-lt)}
+.tag-photo{background:rgba(74,123,90,0.15);color:var(--sage-lt)}
+.story-card-title{font-family:'Syne',sans-serif;font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.3}
+.story-card-content{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:10px}
+.story-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.story-card-date{font-size:10px;color:var(--text3)}
+.story-pin{font-size:10px;color:var(--gold)}
+.story-card-actions{display:flex;gap:6px}
+.story-card-actions button{padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:600;cursor:pointer;transition:all var(--tr-fast);border:1px solid}
+
+/* ── QUICK ORDER ── */
+.quick-order-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.qo-menu-grid{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto}
+.qo-item-row{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px 14px}
+.qo-item-name{flex:1;font-size:13px;font-weight:500}
+.qo-item-price{font-size:12px;color:var(--gold);margin-right:8px}
+.qo-qty-ctrl{display:flex;align-items:center;gap:6px}
+.qo-qty-btn{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--surface3);color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--tr-fast);line-height:1}
+.qo-qty-btn:hover{border-color:var(--gold);color:var(--gold)}
+.qo-qty-val{min-width:20px;text-align:center;font-size:13px;font-weight:700;color:var(--text)}
+.qo-summary{background:var(--surface2);border-radius:var(--radius);padding:16px 18px}
+.qo-summary-title{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;color:var(--text2);margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase}
+.qo-summary-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);padding:4px 0}
+.qo-summary-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:var(--gold);padding-top:10px;border-top:1px solid var(--border);margin-top:8px}
+
+/* ── MENU MANAGER ── */
+.menu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:20px}
+.menu-item-card{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.mic-top{display:flex;justify-content:space-between;align-items:flex-start}
+.mic-name{font-size:14px;font-weight:600;color:var(--text)}
+.mic-price{font-size:13px;color:var(--gold);font-weight:700}
+.mic-cat{font-size:10.5px;color:var(--text3);letter-spacing:.06em}
+.mic-desc{font-size:11.5px;color:var(--text2);line-height:1.5}
+.mic-avail{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.mic-avail.y{color:var(--sage-lt)}
+.mic-avail.n{color:var(--ember)}
+.mic-time{font-size:10px;color:var(--sky-lt);letter-spacing:.04em}
+
+/* ── KITCHEN QUEUE ── */
+.kq-grid{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.kq-item{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:16px 18px;display:flex;gap:16px;align-items:flex-start;transition:border-color var(--tr)}
+.kq-item:hover{border-color:rgba(201,150,58,0.35)}
+.kq-item.priority-1{border-left:3px solid var(--ember);background:rgba(212,98,42,0.06)}
+.kq-item.priority-2{border-left:3px solid var(--gold);background:rgba(201,150,58,0.05)}
+.kq-item.priority-3{border-left:3px solid var(--sage);background:rgba(74,123,90,0.04)}
+.kq-priority{font-family:'DM Mono',monospace;font-size:22px;font-weight:800;color:var(--text3);min-width:32px;text-align:center;line-height:1}
+.kq-body{flex:1}
+.kq-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.kq-qty{font-size:11px;color:var(--gold-lt);font-weight:700;letter-spacing:.06em;background:rgba(201,150,58,0.12);padding:2px 8px;border-radius:5px}
+.kq-reason{font-size:11.5px;color:var(--text3);margin-top:6px;font-style:italic}
+.kq-meta{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
+.kq-meta-tag{font-size:10.5px;color:var(--text3);background:var(--surface3);padding:3px 9px;border-radius:5px}
+.kq-meta-tag.warn{color:var(--ember-lt);background:rgba(212,98,42,0.12)}
+.kq-orders{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.kq-order-row{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--text2);padding:4px 8px;border-radius:6px;background:rgba(255,255,255,0.03)}
+.kq-order-table{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold-lt);font-weight:700;min-width:40px}
+.kq-order-name{flex:1}
+.kq-order-wait{font-size:10px;color:var(--text3)}
+.kq-status-sel{background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 7px;font-family:'Outfit',sans-serif;font-size:10.5px;cursor:pointer;outline:none;margin-left:auto}
+.kq-done-badge{font-size:10px;font-weight:800;letter-spacing:.07em;padding:3px 9px;border-radius:5px;background:rgba(74,123,90,0.18);color:var(--sage-lt);margin-left:auto}
+.kq-cooking-badge{font-size:10px;font-weight:800;letter-spacing:.07em;padding:3px 9px;border-radius:5px;background:rgba(212,98,42,0.18);color:var(--ember-lt);margin-left:auto}
+.kq-empty{display:flex;flex-direction:column;align-items:center;padding:48px 20px;color:var(--text3);gap:10px}
+.kq-empty-ico{font-size:40px;opacity:.25}
+.kq-filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.kq-filter-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;transition:all var(--tr-fast);font-family:'Outfit',sans-serif}
+.kq-filter-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,150,58,0.1)}
+
+/* ── INVENTORY ── */
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:20px}
+.inv-card{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px;transition:border-color var(--tr)}
+.inv-card.low{border-color:rgba(201,150,58,0.4);background:rgba(201,150,58,0.04)}
+.inv-card.out{border-color:rgba(212,98,42,0.45);background:rgba(212,98,42,0.06)}
+.inv-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.inv-name{font-size:14px;font-weight:600;color:var(--text);flex:1}
+.inv-qty-big{font-family:'DM Mono',monospace;font-size:20px;font-weight:800;color:var(--gold);line-height:1}
+.inv-unit{font-size:10px;color:var(--text3)}
+.inv-cat{font-size:10.5px;color:var(--text3);letter-spacing:.05em}
+.inv-bar-wrap{height:5px;background:var(--surface3);border-radius:4px;overflow:hidden}
+.inv-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.inv-bar-fill.ok{background:var(--sage-lt)}
+.inv-bar-fill.low{background:var(--gold)}
+.inv-bar-fill.out{background:var(--ember)}
+.inv-actions{display:flex;gap:6px;margin-top:2px}
+.inv-adjust-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;transition:all var(--tr-fast);font-family:'DM Mono',monospace}
+.inv-adjust-btn:hover{border-color:var(--gold);color:var(--gold)}
+.inv-supplier{font-size:10.5px;color:var(--text3)}
+.inv-alert-bar{background:rgba(212,98,42,0.12);border:1px solid rgba(212,98,42,0.3);border-radius:var(--radius);padding:12px 18px;margin-bottom:16px;display:flex;flex-direction:column;gap:6px}
+.inv-alert-title{font-size:11.5px;font-weight:700;color:var(--ember-lt);letter-spacing:.06em}
+.inv-alert-item{font-size:12px;color:var(--text2)}
+
+/* ── TOAST ── */
+.toast-bar{position:fixed;bottom:24px;left:calc(220px + 50%);transform:translateX(-50%) translateY(80px);background:var(--surface);border:1px solid var(--border);border-radius:40px;padding:11px 24px;font-size:12.5px;font-weight:600;color:var(--text);pointer-events:none;white-space:nowrap;z-index:999;box-shadow:var(--shadow);backdrop-filter:blur(14px);transition:transform var(--tr)}
+.toast-bar.show{transform:translateX(-50%) translateY(0)}
+
+/* ── LOADING / EMPTY ── */
+.loading-st,.empty-st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px;color:var(--text2)}
+.loader-ring{width:34px;height:34px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+.empty-ico{font-size:36px;opacity:.2;color:var(--gold)}
+
+/* ── MODAL / OVERLAY ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);margin-bottom:20px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+
+/* ── INVOICE MODAL ── */
+.inv-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.inv-modal-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);width:640px;max-width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.7)}
+.inv-modal-topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);flex-shrink:0}
+.inv-modal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text)}
+.inv-modal-actions{display:flex;gap:10px;align-items:center}
+.inv-modal-body{flex:1;overflow-y:auto;padding:24px}
+
+/* ── INVOICE PAPER ── */
+.invoice-paper{background:#fff;border-radius:10px;padding:40px 44px;color:#1a1200;font-family:'Outfit',sans-serif;min-height:600px}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:36px}
+.inv-brand-name{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#1a1200;letter-spacing:.04em;margin-bottom:4px}
+.inv-brand-sub{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9e7220;font-weight:700}
+.inv-meta{text-align:right}
+.inv-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#c9963a;letter-spacing:.06em;margin-bottom:8px}
+.inv-id{font-family:'DM Mono',monospace;font-size:10px;color:#7a6e5c;margin-bottom:2px}
+.inv-date{font-size:11px;color:#7a6e5c}
+.inv-divider{height:1px;background:linear-gradient(90deg,#c9963a,transparent);margin:0 0 28px}
+.inv-bill-to{margin-bottom:28px}
+.inv-bill-label{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9e7220;margin-bottom:6px}
+.inv-bill-name{font-size:16px;font-weight:700;color:#1a1200;margin-bottom:2px}
+.inv-bill-meta{font-size:12px;color:#7a6e5c}
+.inv-items-table{width:100%;border-collapse:collapse;margin-bottom:24px}
+.inv-items-table th{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9e7220;padding:8px 10px;border-bottom:2px solid #e8dfc8;text-align:left}
+.inv-items-table th:last-child{text-align:right}
+.inv-items-table td{padding:10px 10px;font-size:13px;color:#1a1200;border-bottom:1px solid #f2ead8;vertical-align:middle}
+.inv-items-table td:last-child{text-align:right;font-weight:600}
+.inv-items-table td:nth-child(2){color:#7a6e5c;font-size:12px}
+.inv-items-table tr:last-child td{border-bottom:none}
+.inv-totals{display:flex;justify-content:flex-end;margin-bottom:32px}
+.inv-totals-box{min-width:220px}
+.inv-total-row{display:flex;justify-content:space-between;font-size:12.5px;color:#7a6e5c;padding:5px 0;border-bottom:1px solid #f2ead8}
+.inv-total-row.grand{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#1a1200;border-bottom:none;padding-top:10px;border-top:2px solid #c9963a;margin-top:4px}
+.inv-total-row.grand span:last-child{color:#c9963a}
+.inv-footer{text-align:center;margin-top:8px;padding-top:28px;border-top:1px solid #e8dfc8}
+.inv-footer-msg{font-size:13px;color:#7a6e5c;font-style:italic;margin-bottom:6px}
+.inv-footer-brand{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:#c9963a;letter-spacing:.1em}
+.inv-status-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-top:8px}
+.inv-status-chip.paid{background:#dcfce7;color:#15803d}
+.inv-status-chip.pending{background:#fef9c3;color:#a16207}
+
+/* ── BILL BUTTON in orders table ── */
+.bill-btn{padding:5px 10px;border-radius:6px;border:1px solid rgba(201,150,58,0.35);background:rgba(201,150,58,0.08);color:var(--gold-lt);font-family:'Outfit',sans-serif;font-size:10.5px;font-weight:600;cursor:pointer;transition:all var(--tr-fast);white-space:nowrap}
+.bill-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,150,58,0.18)}
+.order-actions-cell{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{width:60px}
+  .sidebar-brand,.nav-item span:not(.nav-ico),.sidebar-footer{display:none}
+  .nav-item{justify-content:center;padding:12px}
+  .main{margin-left:60px}
+  .story-grid{columns:2}
+  .analytics-grid,.analytics-grid.three{grid-template-columns:1fr}
+  .quick-order-form{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .story-grid{columns:1}
+  .content{padding:20px 16px 48px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+'use strict';
+
+const API_URL = 'give your google script api url';
+
+async function api(method, params) {
+  let url = API_URL, opts = { method };
+  if (method === 'GET') {
+    url += '?' + new URLSearchParams(params).toString();
+  } else {
+    opts.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    opts.body = new URLSearchParams(params).toString();
+  }
+  const res  = await fetch(url, opts);
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(ts) { try { return new Date(ts).toLocaleString(); } catch { return '—'; } }
+function fmtShortDate(ts) { try { return new Date(ts).toLocaleDateString(); } catch { return '—'; } }
+function fmtMins(m) { if (!m) return '–'; return m < 60 ? `${m} min` : `${Math.floor(m/60)}h ${m%60}m`; }
+
+const { useState, useEffect, useCallback, useRef } = React;
+const { createRoot } = ReactDOM;
+
+const NAV = [
+  { id: 'orders',    ico: '◉', label: 'Orders' },
+  { id: 'kitchen',   ico: '🍳', label: 'Kitchen Queue' },
+  { id: 'analytics', ico: '◈', label: 'Analytics' },
+  { id: 'inventory', ico: '📦', label: 'Inventory' },
+  { id: 'story',     ico: '◎', label: 'Story' },
+  { id: 'quickorder',ico: '⊕', label: 'Quick Order' },
+  { id: 'menu',      ico: '◍', label: 'Menu Manager' },
+];
+
+// ── NOTIFICATION SOUND ──
+let audioContext = null;
+function playNewOrderSound() {
+  try {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const go = () => {
+      const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+      osc.connect(gain); gain.connect(audioContext.destination);
+      osc.frequency.value = 880; gain.gain.value = 0.2;
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.5);
+      osc.stop(audioContext.currentTime + 0.4);
+    };
+    audioContext.state === 'suspended' ? audioContext.resume().then(go) : go();
+  } catch(e) {}
+}
+
+// ── CHART COMPONENTS ──
+function SalesChart({ salesByDay }) {
+  const ref = useRef(null), chart = useRef(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    const days = Object.keys(salesByDay).sort().slice(-14);
+    const vals = days.map(d => salesByDay[d] || 0);
+    if (chart.current) chart.current.destroy();
+    chart.current = new Chart(ref.current, {
+      type: 'line',
+      data: { labels: days.map(d=>d.slice(5)), datasets: [{ label:'Revenue (₹)', data:vals, borderColor:'#c9963a', backgroundColor:'rgba(201,150,58,0.08)', borderWidth:2, pointRadius:3, pointBackgroundColor:'#c9963a', fill:true, tension:0.4 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#7a6e5c',font:{size:10}},grid:{color:'rgba(201,150,58,0.07)'}}, y:{ticks:{color:'#7a6e5c',font:{size:10}},grid:{color:'rgba(201,150,58,0.07)'}} } }
+    });
+    return () => chart.current?.destroy();
+  }, [salesByDay]);
+  return React.createElement('div', { className: 'chart-stable-container' }, React.createElement('canvas', { ref }));
+}
+
+function HourlyChart({ hourlyDist }) {
+  const ref = useRef(null), chart = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !hourlyDist) return;
+    const labels = hourlyDist.map(h => h.hour + ':00');
+    const vals   = hourlyDist.map(h => h.revenue);
+    if (chart.current) chart.current.destroy();
+    chart.current = new Chart(ref.current, {
+      type: 'bar',
+      data: { labels, datasets: [{ label:'Revenue (₹)', data:vals, backgroundColor:'rgba(201,150,58,0.35)', borderColor:'#c9963a', borderWidth:1, borderRadius:4 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#7a6e5c',font:{size:9},maxRotation:0},grid:{display:false}}, y:{ticks:{color:'#7a6e5c',font:{size:9}},grid:{color:'rgba(201,150,58,0.07)'}} } }
+    });
+    return () => chart.current?.destroy();
+  }, [hourlyDist]);
+  return React.createElement('div', { className: 'chart-stable-container' }, React.createElement('canvas', { ref }));
+}
+
+function CategoryChart({ categoryBreakdown }) {
+  const ref = useRef(null), chart = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !categoryBreakdown?.length) return;
+    const COLORS = ['#c9963a','#e4b860','#d4622a','#e8824a','#4a7b5a','#62a878','#3a7fc9','#5ba0e8','#9e7220','#7a6e5c'];
+    if (chart.current) chart.current.destroy();
+    chart.current = new Chart(ref.current, {
+      type: 'doughnut',
+      data: { labels: categoryBreakdown.map(c=>c.cat), datasets:[{ data: categoryBreakdown.map(c=>c.rev), backgroundColor: COLORS, borderColor: '#1e1915', borderWidth: 2 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#b8aa94', font:{size:10}, padding:12 } } } }
+    });
+    return () => chart.current?.destroy();
+  }, [categoryBreakdown]);
+  return React.createElement('div', { className: 'chart-stable-container', style: { height: '220px' } }, React.createElement('canvas', { ref }));
+}
+
+function MonthlyChart({ monthlyTrend }) {
+  const ref = useRef(null), chart = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !monthlyTrend?.length) return;
+    if (chart.current) chart.current.destroy();
+    chart.current = new Chart(ref.current, {
+      type: 'bar',
+      data: { labels: monthlyTrend.map(m=>m.month), datasets:[{ label:'Revenue (₹)', data: monthlyTrend.map(m=>m.revenue), backgroundColor:'rgba(58,127,201,0.35)', borderColor:'#3a7fc9', borderWidth:1, borderRadius:5 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#7a6e5c',font:{size:10}},grid:{display:false}}, y:{ticks:{color:'#7a6e5c',font:{size:10}},grid:{color:'rgba(58,127,201,0.07)'}} } }
+    });
+    return () => chart.current?.destroy();
+  }, [monthlyTrend]);
+  return React.createElement('div', { className: 'chart-stable-container' }, React.createElement('canvas', { ref }));
+}
+
+// ── APP ──
+function App() {
+  const [page, setPage]                 = useState('orders');
+  const [orders, setOrders]             = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [menu, setMenu]                 = useState([]);
+  const [menuLoading, setMenuLoading]   = useState(false);
+  const [analytics, setAnalytics]       = useState(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [story, setStory]               = useState([]);
+  const [storyLoading, setStoryLoading] = useState(false);
+  const [reviews, setReviews]           = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [kitchen, setKitchen]           = useState([]);
+  const [kitchenLoading, setKitchenLoading] = useState(false);
+  const [kqFilter, setKqFilter]         = useState('all'); // all | cooking | pending
+  const [inventory, setInventory]       = useState([]);
+  const [invAlerts, setInvAlerts]       = useState([]);
+  const [invLoading, setInvLoading]     = useState(false);
+  const [invModal, setInvModal]         = useState(null); // null | 'add' | itemObj
+  const [invForm, setInvForm]           = useState({ name:'', category:'', quantity:'', unit:'units', minStock:'', costPrice:'', supplier:'', notes:'' });
+  const [toast, setToast]               = useState({ msg:'', show:false });
+  const [busy, setBusy]                 = useState({});
+  const [newItem, setNewItem]           = useState({ category:'', name:'', price:'', available:true, description:'', image:'', estimateTime:'' });
+  const [newStory, setNewStory]         = useState({ type:'post', title:'', content:'', imageUrl:'', tags:'', pinned:false });
+  const [storyBusy, setStoryBusy]       = useState(false);
+  const [qoTable, setQoTable]           = useState('');
+  const [qoName, setQoName]             = useState('');
+  const [qoCart, setQoCart]             = useState({});
+  const [qoBusy, setQoBusy]             = useState(false);
+  const [invoiceOrder, setInvoiceOrder] = useState(null); // order obj to show invoice for
+  const pollRef        = useRef(null);
+  const kitchenPollRef = useRef(null);
+  const prevOrderIdsRef = useRef(null);
+
+  const showToast = useCallback(msg => {
+    setToast({ msg, show: true });
+    setTimeout(() => setToast(t => ({ ...t, show: false })), 3200);
+  }, []);
+
+  // ── LOAD FUNCTIONS ──
+  async function loadOrders(skipLoader = false) {
+    if (!skipLoader) setOrdersLoading(true);
+    try {
+      const data = await api('GET', { action: 'adminOrders' });
+      const newOrders = data.orders || [];
+      const newSet = new Set(newOrders.map(o => o.orderId));
+      if (prevOrderIdsRef.current !== null) {
+        let hasNew = false;
+        for (let id of newSet) { if (!prevOrderIdsRef.current.has(id)) { hasNew = true; break; } }
+        if (hasNew) { playNewOrderSound(); showToast('🔔 New order arrived!'); }
+      }
+      prevOrderIdsRef.current = newSet;
+      setOrders(newOrders);
+    } catch (e) { showToast('Failed to load orders'); }
+    finally { if (!skipLoader) setOrdersLoading(false); }
+  }
+
+  async function loadMenu() {
+    setMenuLoading(true);
+    try {
+      const data = await api('GET', { action: 'menu' });
+      setMenu((data.menu || []).map(i => ({ ...i, imageUrl: i.image || i.imageUrl || '' })));
+    } catch (e) { showToast('Failed to load menu'); }
+    finally { setMenuLoading(false); }
+  }
+
+  async function loadAnalytics() {
+    setAnalyticsLoading(true); setReviewsLoading(true);
+    try {
+      const [ad, rd] = await Promise.all([api('GET',{action:'analytics'}), api('GET',{action:'getReviews'})]);
+      setAnalytics(ad.analytics || {});
+      setReviews(rd.reviews || []);
+    } catch (e) { showToast('Failed to load analytics'); }
+    finally { setAnalyticsLoading(false); setReviewsLoading(false); }
+  }
+
+  async function loadStory() {
+    setStoryLoading(true);
+    try { const data = await api('GET',{action:'getStory'}); setStory(data.posts||[]); }
+    catch (e) { showToast('Failed to load story'); }
+    finally { setStoryLoading(false); }
+  }
+
+  async function loadKitchen(silent = false) {
+    if (!silent) setKitchenLoading(true);
+    try { const data = await api('GET',{action:'kitchenQueue'}); setKitchen(data.queue||[]); }
+    catch (e) { if (!silent) showToast('Failed to load kitchen queue'); }
+    finally { if (!silent) setKitchenLoading(false); }
+  }
+
+  async function loadInventory() {
+    setInvLoading(true);
+    try {
+      const data = await api('GET',{action:'getInventory'});
+      setInventory(data.inventory||[]);
+      setInvAlerts(data.alerts||[]);
+    }
+    catch (e) { showToast('Failed to load inventory'); }
+    finally { setInvLoading(false); }
+  }
+
+  function navTo(p) {
+    setPage(p);
+    if (p === 'orders')    loadOrders(true);
+    if (p === 'analytics') loadAnalytics();
+    if (p === 'story')     loadStory();
+    if (p === 'menu' || p === 'quickorder') loadMenu();
+    if (p === 'kitchen')   loadKitchen();
+    if (p === 'inventory') loadInventory();
+  }
+
+  useEffect(() => {
+    loadOrders(false);
+    pollRef.current = setInterval(() => loadOrders(true), 20000);
+    return () => clearInterval(pollRef.current);
+  }, []);
+
+  // ── ORDERS ──
+  async function updateItemStatus(orderId, itemName, status) {
+    const key = `${orderId}_${itemName}`;
+    setBusy(b => ({ ...b, [key]: true }));
+    try {
+      await api('POST', { action: 'updateItemStatus', orderId, itemName, status });
+      setOrders(ords => ords.map(o => o.orderId !== orderId ? o : { ...o, itemStatuses: { ...o.itemStatuses, [itemName]: status } }));
+    } catch (e) { showToast(e.message || 'Update failed'); }
+    finally { setBusy(b => ({ ...b, [key]: false })); }
+  }
+
+  async function markPaid(orderId) {
+    setBusy(b => ({ ...b, [orderId]: true }));
+    try {
+      await api('POST', { action: 'updatePayment', orderId, paymentStatus: 'paid' });
+      setOrders(ords => ords.map(o => o.orderId === orderId ? { ...o, paymentStatus: 'paid' } : o));
+      showToast('✓ Order marked as paid');
+    } catch (e) { showToast(e.message || 'Failed'); }
+    finally { setBusy(b => ({ ...b, [orderId]: false })); }
+  }
+
+  // ── KITCHEN ──
+  async function updateKitchenStatus(orderId, itemName, kitchenStatus) {
+    const key = `kq_${orderId}_${itemName}`;
+    setBusy(b => ({ ...b, [key]: true }));
+    try {
+      await api('POST', { action: 'updateKitchenStatus', orderId, itemName, kitchenStatus });
+      loadKitchen(true);
+      showToast(`✓ ${itemName} → ${kitchenStatus}`);
+    } catch (e) { showToast(e.message || 'Update failed'); }
+    finally { setBusy(b => ({ ...b, [key]: false })); }
+  }
+
+  // ── MENU ──
+  async function addMenuItem() {
+    const { name, category, price } = newItem;
+    if (!name || !category || !price) return showToast('Fill name, category and price');
+    setBusy(b => ({ ...b, addMenu: true }));
+    try {
+      await api('POST', { action: 'addMenuItem', name, category, price, available: newItem.available ? 'TRUE' : 'FALSE', description: newItem.description, image: newItem.image, estimateTime: newItem.estimateTime || '0' });
+      showToast('✓ Menu item added');
+      setNewItem({ category:'', name:'', price:'', available:true, description:'', image:'', estimateTime:'' });
+      loadMenu();
+    } catch (e) { showToast(e.message || 'Failed to add item'); }
+    finally { setBusy(b => ({ ...b, addMenu: false })); }
+  }
+
+  // ── STORY ──
+  async function addStoryPost() {
+    if (!newStory.title && !newStory.imageUrl) return showToast('Add a title or image URL');
+    setStoryBusy(true);
+    try {
+      await api('POST', { action: 'addStory', ...newStory, pinned: newStory.pinned ? 'TRUE' : 'FALSE' });
+      showToast('✓ Story post published');
+      setNewStory({ type:'post', title:'', content:'', imageUrl:'', tags:'', pinned:false });
+      loadStory();
+    } catch (e) { showToast(e.message || 'Failed'); }
+    finally { setStoryBusy(false); }
+  }
+
+  async function deleteStoryPost(storyId) {
+    if (!confirm('Delete this post?')) return;
+    try {
+      await api('POST', { action: 'deleteStory', storyId });
+      setStory(s => s.filter(p => p.storyId !== storyId));
+      showToast('Post deleted');
+    } catch (e) { showToast(e.message || 'Failed to delete'); }
+  }
+
+  // ── QUICK ORDER ──
+  function qoUpdateCart(item, delta) {
+    setQoCart(c => {
+      const qty = (c[item.name]?.qty || 0) + delta;
+      if (qty <= 0) { const n={...c}; delete n[item.name]; return n; }
+      return { ...c, [item.name]: { item, qty } };
+    });
+  }
+  const qoItems = Object.values(qoCart);
+  const qoTotal = qoItems.reduce((s,x) => s + x.item.price * x.qty, 0);
+
+  async function placeQuickOrder() {
+    if (!qoTable) return showToast('Enter table number');
+    if (qoItems.length === 0) return showToast('Add items to order');
+    setQoBusy(true);
+    try {
+      const items = qoItems.map(x => ({ name: x.item.name, qty: x.qty, price: x.item.price }));
+      await api('POST', { action: 'quickOrder', tableNumber: qoTable, guestName: qoName || 'Walk-in', items: JSON.stringify(items), total: String(qoTotal) });
+      showToast(`✓ Quick order placed for Table ${qoTable}`);
+      setQoCart({}); setQoTable(''); setQoName('');
+      setTimeout(() => loadOrders(true), 1000);
+    } catch (e) { showToast(e.message || 'Failed'); }
+    finally { setQoBusy(false); }
+  }
+
+  // ── INVENTORY ──
+  async function saveInventoryItem() {
+    if (!invForm.name) return showToast('Name required');
+    setBusy(b => ({ ...b, invSave: true }));
+    try {
+      if (invModal === 'add') {
+        await api('POST', { action: 'addInventoryItem', ...invForm });
+        showToast('✓ Inventory item added');
+      } else {
+        await api('POST', { action: 'updateInventoryItem', itemId: invModal.itemId, ...invForm });
+        showToast('✓ Item updated');
+      }
+      setInvModal(null);
+      loadInventory();
+    } catch (e) { showToast(e.message || 'Failed'); }
+    finally { setBusy(b => ({ ...b, invSave: false })); }
+  }
+
+  async function deleteInventoryItem(itemId, name) {
+    if (!confirm(`Delete "${name}" from inventory?`)) return;
+    try {
+      await api('POST', { action: 'deleteInventoryItem', itemId });
+      setInventory(inv => inv.filter(i => i.itemId !== itemId));
+      showToast('Deleted');
+    } catch (e) { showToast(e.message || 'Failed'); }
+  }
+
+  async function adjustStock(itemId, delta) {
+    try {
+      const data = await api('POST', { action: 'adjustStock', itemId, delta: String(delta) });
+      setInventory(inv => inv.map(i => i.itemId === itemId ? { ...i, quantity: data.newQty, status: data.newQty <= 0 ? 'out' : data.newQty <= i.minStock ? 'low' : 'ok' } : i));
+    } catch (e) { showToast(e.message || 'Failed'); }
+  }
+
+  function openEditItem(item) {
+    setInvForm({ name: item.name, category: item.category, quantity: String(item.quantity), unit: item.unit, minStock: String(item.minStock), costPrice: String(item.costPrice), supplier: item.supplier, notes: item.notes });
+    setInvModal(item);
+  }
+
+  // ── DERIVED ──
+  const reviewsByItem = {};
+  reviews.forEach(r => { if (!reviewsByItem[r.itemName]) reviewsByItem[r.itemName] = []; reviewsByItem[r.itemName].push(r); });
+  const heightClasses = ['tall','med','short','med','tall','short'];
+  const activeOrders  = orders.filter(o => o.paymentStatus !== 'paid');
+  const paidOrders    = orders.filter(o => o.paymentStatus === 'paid');
+
+  const filteredKitchen = kitchen.filter(b => {
+    if (kqFilter === 'all') return true;
+    if (kqFilter === 'cooking') return b.orders.some(o => o.kitchenStatus === 'Chef is cooking');
+    if (kqFilter === 'pending') return b.orders.every(o => o.kitchenStatus === 'Order placed');
+    return true;
+  });
+
+  // ══════════════════════════════════════════════════════════════
+  //  RENDER FUNCTIONS
+  // ══════════════════════════════════════════════════════════════
+
+  // ── INVOICE ──
+  function printInvoice() {
+    const el = document.getElementById('invoice-printable');
+    if (!el) return;
+    const w = window.open('', '_blank', 'width=700,height=900');
+    w.document.write(`<!DOCTYPE html><html><head><title>Invoice — Atelier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{background:#fff;font-family:'Outfit',sans-serif;padding:0}
+      @media print{body{margin:0}}
+    </style></head><body>${el.outerHTML}</body></html>`);
+    w.document.close();
+    setTimeout(() => { w.focus(); w.print(); }, 600);
+  }
+
+  function renderInvoiceModal() {
+    if (!invoiceOrder) return null;
+    const order = invoiceOrder;
+    let items = []; try { items = JSON.parse(order.items); } catch {}
+    const subtotal = items.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
+    const tax      = Math.round(subtotal * 0.05 * 100) / 100;
+    const grandTotal = subtotal + tax;
+    const isPaid   = order.paymentStatus === 'paid';
+    const invNum   = `INV-${order.orderId}`;
+    const now      = new Date();
+
+    const paper = React.createElement('div', { id: 'invoice-printable', className: 'invoice-paper' },
+      React.createElement('div', { className: 'inv-header' },
+        React.createElement('div', null,
+          React.createElement('div', { className: 'inv-brand-name' }, 'ATELIER'),
+          React.createElement('div', { className: 'inv-brand-sub' }, 'Fine Dining & Bar')
+        ),
+        React.createElement('div', { className: 'inv-meta' },
+          React.createElement('div', { className: 'inv-title' }, 'INVOICE'),
+          React.createElement('div', { className: 'inv-id' }, invNum),
+          React.createElement('div', { className: 'inv-date' }, now.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' })),
+          React.createElement('div', { className: `inv-status-chip ${isPaid ? 'paid' : 'pending'}` },
+            isPaid ? '✓ PAID' : '⏳ PAYMENT PENDING'
+          )
+        )
+      ),
+      React.createElement('div', { className: 'inv-divider' }),
+      React.createElement('div', { className: 'inv-bill-to' },
+        React.createElement('div', { className: 'inv-bill-label' }, 'Bill To'),
+        React.createElement('div', { className: 'inv-bill-name' }, order.name && order.name !== '—' ? order.name : 'Walk-in Guest'),
+        React.createElement('div', { className: 'inv-bill-meta' }, `Table #${order.tableNumber}`),
+        order.email && order.email !== '—' && !order.email.includes('@atelier.local') &&
+          React.createElement('div', { className: 'inv-bill-meta' }, order.email),
+        React.createElement('div', { className: 'inv-bill-meta', style:{marginTop:'4px'} },
+          `Order placed: ${new Date(order.timestamp).toLocaleString('en-IN')}`
+        )
+      ),
+      React.createElement('table', { className: 'inv-items-table' },
+        React.createElement('thead', null,
+          React.createElement('tr', null,
+            React.createElement('th', null, '#'),
+            React.createElement('th', null, 'Item'),
+            React.createElement('th', { style:{textAlign:'center'} }, 'Qty'),
+            React.createElement('th', { style:{textAlign:'right'} }, 'Unit Price'),
+            React.createElement('th', { style:{textAlign:'right'} }, 'Amount')
+          )
+        ),
+        React.createElement('tbody', null,
+          items.map((item, i) => {
+            const lineTotal = (item.price || 0) * (item.qty || 1);
+            return React.createElement('tr', { key: i },
+              React.createElement('td', { style:{color:'#9e7220',fontFamily:'DM Mono',fontSize:'11px'} }, String(i+1).padStart(2,'0')),
+              React.createElement('td', null, item.name),
+              React.createElement('td', { style:{textAlign:'center',fontFamily:'DM Mono'} }, item.qty || 1),
+              React.createElement('td', { style:{textAlign:'right',fontFamily:'DM Mono'} }, `₹${Number(item.price||0).toFixed(2)}`),
+              React.createElement('td', null, `₹${lineTotal.toFixed(2)}`)
+            );
+          })
+        )
+      ),
+      React.createElement('div', { className: 'inv-totals' },
+        React.createElement('div', { className: 'inv-totals-box' },
+          React.createElement('div', { className: 'inv-total-row' },
+            React.createElement('span', null, 'Subtotal'),
+            React.createElement('span', null, `₹${subtotal.toFixed(2)}`)
+          ),
+          React.createElement('div', { className: 'inv-total-row' },
+            React.createElement('span', null, 'GST (5%)'),
+            React.createElement('span', null, `₹${tax.toFixed(2)}`)
+          ),
+          React.createElement('div', { className: 'inv-total-row grand' },
+            React.createElement('span', null, 'Grand Total'),
+            React.createElement('span', null, `₹${grandTotal.toFixed(2)}`)
+          )
+        )
+      ),
+      React.createElement('div', { className: 'inv-footer' },
+        React.createElement('div', { className: 'inv-footer-msg' }, 'Thank you for dining with us — we hope to see you again soon!'),
+        React.createElement('div', { className: 'inv-footer-brand' }, 'ATELIER · Fine Dining & Bar')
+      )
+    );
+
+    return React.createElement('div', {
+      className: 'inv-modal-overlay',
+      onClick: e => { if (e.currentTarget === e.target) setInvoiceOrder(null); }
+    },
+      React.createElement('div', { className: 'inv-modal-wrap' },
+        React.createElement('div', { className: 'inv-modal-topbar' },
+          React.createElement('div', { className: 'inv-modal-title' }, `🧾 Invoice — ${order.name !== '—' ? order.name : 'Walk-in'} · Table #${order.tableNumber}`),
+          React.createElement('div', { className: 'inv-modal-actions' },
+            React.createElement('button', { className: 'btn-sky', onClick: printInvoice }, '🖨 Print / Save PDF'),
+            React.createElement('button', { className: 'btn-outline', onClick: () => setInvoiceOrder(null) }, '✕ Close')
+          )
+        ),
+        React.createElement('div', { className: 'inv-modal-body' }, paper)
+      )
+    );
+  }
+
+  function renderOrders() {
+    return React.createElement('div', { className: 'page-enter' },
+      React.createElement('div', { className: 'section-header', style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'} },
+        React.createElement('div', null,
+          React.createElement('h2', { className: 'section-title' }, 'Live Orders'),
+          React.createElement('div', { className: 'section-sub' }, `${activeOrders.length} active · ${paidOrders.length} paid`)
+        ),
+        React.createElement('button', { className: 'btn-outline', onClick: () => loadOrders(true) }, '↻ Refresh')
+      ),
+      ordersLoading
+        ? React.createElement('div', { className: 'loading-st' }, React.createElement('div', { className: 'loader-ring' }))
+        : orders.length === 0
+          ? React.createElement('div', { className: 'empty-st' }, React.createElement('div', { className: 'empty-ico' }, '◉'), React.createElement('p', null, 'No orders yet.'))
+          : React.createElement('div', { className: 'card' },
+              React.createElement('table', { className: 'orders-table' },
+                React.createElement('thead', null,
+                  React.createElement('tr', null, ['Order ID','Table','Guest','Items','Total','Status','Payment','Actions'].map(h => React.createElement('th', { key:h }, h)))
+                ),
+                React.createElement('tbody', null,
+                  orders.slice(0,60).map(order => {
+                    let items = []; try { items = JSON.parse(order.items); } catch {}
+                    const isPaid = order.paymentStatus === 'paid';
+                    return React.createElement('tr', { key: order.orderId },
+                      React.createElement('td', null, React.createElement('span', { className: 'order-id-cell' }, esc(order.orderId))),
+                      React.createElement('td', null, `#${esc(order.tableNumber)}`),
+                      React.createElement('td', null, esc(order.name)),
+                      React.createElement('td', null,
+                        items.map((item, i) => {
+                          const key = `${order.orderId}_${item.name}`;
+                          const cur = order.itemStatuses?.[item.name] || 'Order placed';
+                          return React.createElement('div', { key: i, style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px'} },
+                            React.createElement('span', { style:{fontSize:'11.5px'} }, `${esc(item.name)} ×${item.qty}`),
+                            !isPaid && React.createElement('select', {
+                              className: 'status-select', value: cur,
+                              disabled: !!busy[key],
+                              onChange: e => updateItemStatus(order.orderId, item.name, e.target.value)
+                            }, ['Order placed','Chef is cooking','Ready to serve'].map(s => React.createElement('option', { key:s, value:s }, s)))
+                          );
+                        })
+                      ),
+                      React.createElement('td', null, `₹${Number(order.total||0).toFixed(0)}`),
+                      React.createElement('td', null, React.createElement('span', { className: `table-badge ${isPaid ? 'badge-paid' : 'badge-pending'}` }, isPaid ? 'Paid' : 'Pending')),
+                      React.createElement('td', null, fmtDate(order.timestamp)),
+                      React.createElement('td', null,
+                        React.createElement('div', { className: 'order-actions-cell' },
+                          !isPaid && React.createElement('button', {
+                            className: `pay-btn ${busy[order.orderId] ? 'paid' : ''}`,
+                            onClick: () => markPaid(order.orderId),
+                            disabled: !!busy[order.orderId]
+                          }, busy[order.orderId] ? '…' : '✓ Mark Paid'),
+                          React.createElement('button', {
+                            className: 'bill-btn',
+                            onClick: () => setInvoiceOrder(order)
+                          }, '🧾 Generate Bill')
+                        )
+                      )
+                    );
+                  })
+                )
+              )
+            )
+    );
+  }
+
+  function renderKitchen() {
+    return React.createElement('div', { className: 'page-enter' },
+      React.createElement('div', { className: 'section-header', style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:'12px'} },
+        React.createElement('div', null,
+          React.createElement('h2', { className: 'section-title' }, '🍳 Kitchen Queue'),
+          React.createElement('div', { className: 'section-sub' }, 'Smart cook order — batch similar items, prioritize by wait time & cook speed')
+        ),
+        React.createElement('button', { className: 'btn-outline', onClick: () => loadKitchen(false) }, '↻ Refresh')
+      ),
+      React.createElement('div', { className: 'kq-filter-row' },
+        ['all','cooking','pending'].map(f =>
+          React.createElement('button', {
+            key: f,
+            className: `kq-filter-btn ${kqFilter === f ? 'active' : ''}`,
+            onClick: () => setKqFilter(f)
+          }, f === 'all' ? '⬤ All' : f === 'cooking' ? '🔥 Cooking' : '⏳ Pending')
+        ),
+        kitchen.length > 0 && React.createElement('span', { style:{marginLeft:'auto',fontSize:'11px',color:'var(--text3)'} },
+          `${kitchen.length} batch${kitchen.length === 1 ? '' : 'es'} · ${kitchen.reduce((s,b)=>s+b.totalQty,0)} total items`
+        )
+      ),
+      kitchenLoading
+        ? React.createElement('div', { className: 'loading-st' }, React.createElement('div', { className: 'loader-ring' }), React.createElement('p', null, 'Computing queue…'))
+        : filteredKitchen.length === 0
+          ? React.createElement('div', { className: 'kq-empty' }, React.createElement('div', { className: 'kq-empty-ico' }, '✅'), React.createElement('p', null, kitchen.length === 0 ? 'No items in queue! All caught up.' : 'No items match this filter.'))
+          : React.createElement('div', { className: 'kq-grid' },
+              filteredKitchen.map((batch, idx) => {
+                const priClass = idx === 0 ? 'priority-1' : idx === 1 ? 'priority-2' : 'priority-3';
+                return React.createElement('div', { key: batch.itemName + idx, className: `kq-item ${priClass}` },
+                  React.createElement('div', { className: 'kq-priority' }, `#${batch.priority}`),
+                  React.createElement('div', { className: 'kq-body' },
+                    React.createElement('div', { style:{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'} },
+                      React.createElement('span', { className: 'kq-name' }, esc(batch.itemName)),
+                      batch.totalQty > 1 && React.createElement('span', { className: 'kq-qty' }, `×${batch.totalQty} total`)
+                    ),
+                    React.createElement('div', { className: 'kq-reason' }, batch.reason),
+                    React.createElement('div', { className: 'kq-meta' },
+                      React.createElement('span', { className: 'kq-meta-tag' }, `⏱ ~${batch.estimateTime} min to cook`),
+                      React.createElement('span', { className: `kq-meta-tag ${batch.maxWaiting > batch.estimateTime ? 'warn' : ''}` },
+                        `⌛ Max wait: ${batch.maxWaiting} min${batch.maxWaiting > batch.estimateTime ? ' ⚠️' : ''}`
+                      ),
+                      React.createElement('span', { className: 'kq-meta-tag' }, `${batch.orders.length} order${batch.orders.length === 1 ? '' : 's'}`)
+                    ),
+                    React.createElement('div', { className: 'kq-orders' },
+                      batch.orders.map((o, j) => {
+                        const busyKey = `kq_${o.orderId}_${batch.itemName}`;
+                        const isDone    = o.kitchenStatus === 'Ready to serve' || o.kitchenStatus === 'Cooked';
+                        const isCooking = o.kitchenStatus === 'Chef is cooking';
+                        return React.createElement('div', { key: j, className: 'kq-order-row' },
+                          React.createElement('span', { className: 'kq-order-table' }, `T${esc(o.tableNumber)}`),
+                          React.createElement('span', { className: 'kq-order-name' }, esc(o.guestName)),
+                          React.createElement('span', null, `×${o.qty}`),
+                          React.createElement('span', { className: 'kq-order-wait' }, `${o.waitingMins}m wait`),
+                          isDone
+                            ? React.createElement('span', { className: 'kq-done-badge' }, '✓ Done')
+                            : isCooking
+                              ? React.createElement('div', { style:{display:'flex',gap:'6px',alignItems:'center',marginLeft:'auto'} },
+                                  React.createElement('span', { className: 'kq-cooking-badge' }, '🔥 Cooking'),
+                                  React.createElement('button', { className: 'btn-sky', style:{fontSize:'10px',padding:'3px 9px'}, disabled: !!busy[busyKey], onClick: () => updateKitchenStatus(o.orderId, batch.itemName, 'Ready to serve') }, '✓ Done')
+                                )
+                              : React.createElement('select', {
+                                  className: 'kq-status-sel',
+                                  value: o.kitchenStatus,
+                                  disabled: !!busy[busyKey],
+                                  onChange: e => updateKitchenStatus(o.orderId, batch.itemName, e.target.value)
+                                },
+                                  ['Order placed','Chef is cooking','Ready to serve'].map(s => React.createElement('option', { key:s, value:s }, s))
+                                )
+                        );
+                      })
+                    )
+                  )
+                );
+              })
+            )
+    );
+  }
+
+  function renderAnalytics() {
+    if (analyticsLoading) return React.createElement('div', { className: 'loading-st page-enter' }, React.createElement('div', { className: 'loader-ring' }), React.createElement('p', null, 'Loading…'));
+    if (!analytics) return React.createElement('div', { className: 'empty-st page-enter' }, React.createElement('p', null, 'No analytics data yet.'));
+    const { totalRevenue, paidOrders: pc, pendingOrders, totalItems, avgOrderValue, totalCustomers, salesByDay, topItems, topTables, categoryBreakdown, hourlyDist, monthlyTrend, reviewStats } = analytics;
+    const avgRating = reviewStats?.avgRating || 0;
+
+    return React.createElement('div', { className: 'page-enter' },
+      React.createElement('div', { className: 'section-header', style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'} },
+        React.createElement('div', null,
+          React.createElement('h2', { className: 'section-title' }, 'Analytics'),
+          React.createElement('div', { className: 'section-sub' }, 'Deep dive into your restaurant data')
+        ),
+        React.createElement('button', { className: 'btn-outline', onClick: loadAnalytics }, '↻ Refresh')
+      ),
+
+      // Stat cards row 1
+      React.createElement('div', { className: 'stats-row' },
+        [
+          { label:'Total Revenue', val:`₹${Number(totalRevenue||0).toLocaleString()}`, sub:'All time paid', cl:'' },
+          { label:'Paid Orders', val:pc||0, sub:`${pendingOrders||0} pending`, cl:'green' },
+          { label:'Avg Order', val:`₹${avgOrderValue||0}`, sub:'Per order', cl:'blue' },
+          { label:'Total Items Sold', val:totalItems||0, sub:'All time', cl:'' },
+          { label:'Customers', val:totalCustomers||0, sub:'Registered', cl:'blue' },
+          { label:'Avg Rating', val:`${Number(avgRating).toFixed(1)} ★`, sub:`${reviewStats?.totalReviews||0} reviews`, cl:'' },
+        ].map(s => React.createElement('div', { key:s.label, className:`stat-card ${s.cl}` },
+          React.createElement('div', { className:'stat-label' }, s.label),
+          React.createElement('div', { className:'stat-value' }, s.val),
+          React.createElement('div', { className:'stat-sub' }, s.sub)
+        ))
+      ),
+
+      // Sales chart + monthly trend
+      React.createElement('div', { className: 'analytics-grid' },
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Revenue — Last 14 Days'),
+          Object.keys(salesByDay||{}).length > 0
+            ? React.createElement(SalesChart, { salesByDay: salesByDay||{} })
+            : React.createElement('div', { className:'empty-st', style:{padding:'32px'} }, React.createElement('p', null, 'No sales data yet.'))
+        ),
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Monthly Revenue Trend'),
+          (monthlyTrend||[]).length > 0
+            ? React.createElement(MonthlyChart, { monthlyTrend })
+            : React.createElement('div', { className:'empty-st', style:{padding:'32px'} }, React.createElement('p', null, 'Not enough data yet.'))
+        )
+      ),
+
+      // Hourly + Category
+      React.createElement('div', { className: 'analytics-grid' },
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Peak Hours (Revenue by Hour)'),
+          React.createElement(HourlyChart, { hourlyDist: hourlyDist||[] })
+        ),
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Revenue by Category'),
+          (categoryBreakdown||[]).length > 0
+            ? React.createElement(CategoryChart, { categoryBreakdown })
+            : React.createElement('div', { className:'empty-st', style:{padding:'32px'} }, React.createElement('p', null, 'No data yet.'))
+        )
+      ),
+
+      // Top items + Top tables
+      React.createElement('div', { className: 'analytics-grid' },
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Top Ordered Items'),
+          (topItems||[]).length === 0
+            ? React.createElement('div', { className:'empty-st', style:{padding:'24px'} }, React.createElement('p', null, 'No data yet.'))
+            : React.createElement('div', { className:'top-items-list' },
+                (topItems||[]).map((item,i) => {
+                  const max = topItems[0]?.count || 1;
+                  return React.createElement('div', { key: item.name, className:'top-item-row' },
+                    React.createElement('div', null,
+                      React.createElement('div', { style:{display:'flex',gap:'8px',alignItems:'center'} },
+                        React.createElement('span', { className:'top-item-rank' }, `#${i+1}`),
+                        React.createElement('span', { className:'top-item-name' }, esc(item.name)),
+                        React.createElement('span', { className:'top-item-count' }, `×${item.count}`),
+                        React.createElement('span', { style:{fontSize:'10.5px',color:'var(--gold)',marginLeft:'4px'} }, `₹${item.revenue}`)
+                      ),
+                      React.createElement('div', { className:'top-item-bar', style:{width:`${(item.count/max*100).toFixed(0)}%`} })
+                    )
+                  );
+                })
+              )
+        ),
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Top Tables by Revenue'),
+          (topTables||[]).length === 0
+            ? React.createElement('div', { className:'empty-st', style:{padding:'24px'} }, React.createElement('p', null, 'No data yet.'))
+            : React.createElement('div', { className:'top-items-list' },
+                (topTables||[]).map((t,i) => {
+                  const max = topTables[0]?.revenue || 1;
+                  return React.createElement('div', { key:t.table, className:'top-item-row' },
+                    React.createElement('div', null,
+                      React.createElement('div', { style:{display:'flex',gap:'8px',alignItems:'center'} },
+                        React.createElement('span', { className:'top-item-rank' }, `T${esc(t.table)}`),
+                        React.createElement('span', { className:'top-item-name' }, `Table ${esc(t.table)}`),
+                        React.createElement('span', { className:'top-item-count' }, `₹${t.revenue}`)
+                      ),
+                      React.createElement('div', { className:'top-item-bar', style:{width:`${(t.revenue/max*100).toFixed(0)}%`,background:'linear-gradient(90deg,var(--sky),var(--sky-lt))'} })
+                    )
+                  );
+                })
+              )
+        )
+      ),
+
+      // Rating dist + Reviews
+      React.createElement('div', { className: 'analytics-grid' },
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Rating Distribution'),
+          reviewStats?.ratingDist
+            ? React.createElement('div', { style:{display:'flex',flexDirection:'column',gap:'10px'} },
+                [5,4,3,2,1].map(star => {
+                  const cnt = reviewStats.ratingDist[star] || 0;
+                  const total = reviewStats.totalReviews || 1;
+                  return React.createElement('div', { key:star, style:{display:'flex',alignItems:'center',gap:'10px'} },
+                    React.createElement('span', { style:{fontSize:'12px',color:'var(--gold)',minWidth:'24px'} }, `${star}★`),
+                    React.createElement('div', { style:{flex:1,height:'8px',background:'var(--surface3)',borderRadius:'4px',overflow:'hidden'} },
+                      React.createElement('div', { style:{width:`${(cnt/total*100).toFixed(0)}%`,height:'100%',background:'var(--gold)',borderRadius:'4px',transition:'width .5s'} })
+                    ),
+                    React.createElement('span', { style:{fontSize:'11px',color:'var(--text3)',minWidth:'24px',textAlign:'right'} }, cnt)
+                  );
+                })
+              )
+            : React.createElement('div', { className:'empty-st', style:{padding:'24px'} }, React.createElement('p', null, 'No reviews yet.'))
+        ),
+        React.createElement('div', { className: 'chart-box' },
+          React.createElement('div', { className: 'chart-title' }, 'Recent Reviews'),
+          reviews.length === 0
+            ? React.createElement('div', { className:'empty-st', style:{padding:'24px'} }, React.createElement('p', null, 'No reviews yet.'))
+            : React.createElement('div', { className:'reviews-all-list' },
+                reviews.slice(0,12).map((r,i) =>
+                  React.createElement('div', { key:i, className:'review-row' },
+                    React.createElement('div', { className:'rev-item' }, esc(r.itemName)),
+                    React.createElement('div', { className:'rev-stars' }, [1,2,3,4,5].map(s => React.createElement('span', { key:s, className:`rev-star ${s<=(parseInt(r.rating)||0)?'lit':''}` }, '★'))),
+                    r.review && React.createElement('div', { className:'rev-text' }, `"${esc(r.review)}"`),
+                    React.createElement('div', { className:'rev-meta' }, `${esc(r.guestName||'Guest')} · ${fmtShortDate(r.timestamp)}`)
+                  )
+                )
+              )
+        )
+      )
+    );
+  }
+
+  function renderInventory() {
+    const outItems = inventory.filter(i => i.status === 'out');
+    const lowItems = inventory.filter(i => i.status === 'low');
+
+    return React.createElement('div', { className: 'page-enter' },
+      React.createElement('div', { className:'section-header', style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:'12px'} },
+        React.createElement('div', null,
+          React.createElement('h2', { className:'section-title' }, '📦 Inventory'),
+          React.createElement('div', { className:'section-sub' }, `${inventory.length} items · ${outItems.length} out of stock · ${lowItems.length} low stock`)
+        ),
+        React.createElement('div', { style:{display:'flex',gap:'10px'} },
+          React.createElement('button', { className:'btn-outline', onClick: loadInventory }, '↻ Refresh'),
+          React.createElement('button', { className:'btn-gold', onClick: () => { setInvForm({name:'',category:'',quantity:'',unit:'units',minStock:'',costPrice:'',supplier:'',notes:''}); setInvModal('add'); } }, '+ Add Item')
+        )
+      ),
+
+      // Alerts
+      invAlerts.length > 0 && React.createElement('div', { className:'inv-alert-bar' },
+        React.createElement('div', { className:'inv-alert-title' }, `⚠ ${invAlerts.length} Stock Alert${invAlerts.length>1?'s':''}`),
+        invAlerts.map((a,i) => React.createElement('div', { key:i, className:'inv-alert-item' }, a.message))
+      ),
+
+      invLoading
+        ? React.createElement('div', { className:'loading-st' }, React.createElement('div', { className:'loader-ring' }))
+        : inventory.length === 0
+          ? React.createElement('div', { className:'empty-st' }, React.createElement('div', { className:'empty-ico' }, '📦'), React.createElement('p', null, 'No inventory items. Add one above.'))
+          : React.createElement('div', { className:'inv-grid' },
+              inventory.map(item => {
+                const pct = item.minStock > 0 ? Math.min(100, Math.round(item.quantity / (item.minStock * 2) * 100)) : item.quantity > 0 ? 60 : 0;
+                return React.createElement('div', { key:item.itemId, className:`inv-card ${item.status}` },
+                  React.createElement('div', { className:'inv-card-top' },
+                    React.createElement('div', null,
+                      React.createElement('div', { className:'inv-name' }, esc(item.name)),
+                      React.createElement('div', { className:'inv-cat' }, esc(item.category))
+                    ),
+                    React.createElement('div', { style:{textAlign:'right'} },
+                      React.createElement('div', { className:'inv-qty-big' }, item.quantity),
+                      React.createElement('div', { className:'inv-unit' }, esc(item.unit))
+                    )
+                  ),
+                  React.createElement('div', { className:'inv-bar-wrap' },
+                    React.createElement('div', { className:`inv-bar-fill ${item.status}`, style:{width:`${pct}%`} })
+                  ),
+                  React.createElement('div', { style:{display:'flex',justifyContent:'space-between',fontSize:'10.5px',color:'var(--text3)'} },
+                    React.createElement('span', null, `Min: ${item.minStock} ${item.unit}`),
+                    React.createElement('span', { className:`table-badge badge-${item.status === 'ok' ? 'paid' : item.status === 'low' ? 'low' : 'out'}` },
+                      item.status === 'ok' ? '✓ OK' : item.status === 'low' ? '▼ Low' : '✕ Out'
+                    )
+                  ),
+                  item.supplier && React.createElement('div', { className:'inv-supplier' }, `📍 ${esc(item.supplier)}`),
+                  item.costPrice > 0 && React.createElement('div', { style:{fontSize:'10.5px',color:'var(--gold)'} }, `Cost: ₹${item.costPrice}/${item.unit}`),
+                  React.createElement('div', { className:'inv-actions' },
+                    React.createElement('button', { className:'inv-adjust-btn', onClick: () => adjustStock(item.itemId, -1) }, '−'),
+                    React.createElement('button', { className:'inv-adjust-btn', onClick: () => adjustStock(item.itemId, 1) }, '+'),
+                    React.createElement('button', { className:'inv-adjust-btn', style:{marginLeft:'auto'}, onClick: () => openEditItem(item) }, '✎'),
+                    React.createElement('button', { className:'btn-danger', style:{padding:'4px 8px',fontSize:'10px'}, onClick: () => deleteInventoryItem(item.itemId, item.name) }, '✕')
+                  )
+                );
+              })
+            ),
+
+      // Inventory Modal
+      invModal && React.createElement('div', { className:'modal-overlay', onClick: e => { if(e.target.className === 'modal-overlay') setInvModal(null); } },
+        React.createElement('div', { className:'modal' },
+          React.createElement('div', { className:'modal-title' }, invModal === 'add' ? '+ Add Inventory Item' : `Edit: ${invModal.name}`),
+          React.createElement('div', { className:'form-row' },
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Name'),
+              React.createElement('input', { type:'text', placeholder:'e.g. Chicken Breast', value:invForm.name, onChange: e => setInvForm(f=>({...f,name:e.target.value})) })
+            ),
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Category'),
+              React.createElement('input', { type:'text', placeholder:'Meat, Vegetable…', value:invForm.category, onChange: e => setInvForm(f=>({...f,category:e.target.value})) })
+            )
+          ),
+          React.createElement('div', { className:'form-row triple' },
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Quantity'),
+              React.createElement('input', { type:'number', placeholder:'0', value:invForm.quantity, onChange: e => setInvForm(f=>({...f,quantity:e.target.value})) })
+            ),
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Unit'),
+              React.createElement('input', { type:'text', placeholder:'kg, litre, pcs…', value:invForm.unit, onChange: e => setInvForm(f=>({...f,unit:e.target.value})) })
+            ),
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Min Stock Alert'),
+              React.createElement('input', { type:'number', placeholder:'5', value:invForm.minStock, onChange: e => setInvForm(f=>({...f,minStock:e.target.value})) })
+            )
+          ),
+          React.createElement('div', { className:'form-row' },
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Cost Price (₹)'),
+              React.createElement('input', { type:'number', placeholder:'0', value:invForm.costPrice, onChange: e => setInvForm(f=>({...f,costPrice:e.target.value})) })
+            ),
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Supplier'),
+              React.createElement('input', { type:'text', placeholder:'Supplier name', value:invForm.supplier, onChange: e => setInvForm(f=>({...f,supplier:e.target.value})) })
+            )
+          ),
+          React.createElement('div', { className:'form-row single' },
+            React.createElement('div', { className:'form-group' },
+              React.createElement('label', null, 'Notes'),
+              React.createElement('textarea', { placeholder:'Any notes…', style:{minHeight:'60px'}, value:invForm.notes, onChange: e => setInvForm(f=>({...f,notes:e.target.value})) })
+            )
+          ),
+          React.createElement('div', { className:'modal-footer' },
+            React.createElement('button', { className:'btn-outline', onClick: () => setInvModal(null) }, 'Cancel'),
+            React.createElement('button', { className:'btn-gold', onClick: saveInventoryItem, disabled: !!busy.invSave },
+              busy.invSave ? [React.createElement('span', { key:'s', className:'btn-spinner' }), 'Saving…'] : (invModal === 'add' ? '+ Add' : '✓ Save')
+            )
+          )
+        )
+      )
+    );
+  }
+
+  function renderMenu() {
+    const categories = Array.from(new Set(menu.map(i => i.category).filter(Boolean)));
+    return React.createElement('div', { className: 'page-enter' },
+      React.createElement('div', { className: 'section-header' },
+        React.createElement('h2', { className:'section-title' }, 'Menu Manager'),
+        React.createElement('div', { className:'section-sub' }, 'Add and manage menu items — including estimated cook time for kitchen queue')
+      ),
+      React.createElement('div', { className:'card', style:{marginBottom:'24px'} },
+        React.createElement('h3', { style:{fontFamily:'Syne',fontSize:'14px',fontWeight:700,color:'var(--text)',marginBottom:'18px'} }, '+ Add Menu Item'),
+        React.createElement('div', { className:'form-row triple' },
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Category'),
+            React.createElement('input', { type:'text', placeholder:'Starters, Mains…', value:newItem.category, onChange: e=>setNewItem(i=>({...i,category:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Item Name'),
+            React.createElement('input', { type:'text', placeholder:'Dish name', value:newItem.name, onChange: e=>setNewItem(i=>({...i,name:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Price (₹)'),
+            React.createElement('input', { type:'number', placeholder:'0', value:newItem.price, onChange: e=>setNewItem(i=>({...i,price:e.target.value})) })
+          )
+        ),
+        React.createElement('div', { className:'form-row quad' },
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Description'),
+            React.createElement('input', { type:'text', placeholder:'Short description…', value:newItem.description, onChange: e=>setNewItem(i=>({...i,description:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Image URL'),
+            React.createElement('input', { type:'url', placeholder:'https://…', value:newItem.image, onChange: e=>setNewItem(i=>({...i,image:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, '⏱ Est. Cook Time (min)'),
+            React.createElement('input', { type:'number', placeholder:'e.g. 15', value:newItem.estimateTime, onChange: e=>setNewItem(i=>({...i,estimateTime:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group', style:{display:'flex',alignItems:'flex-end'} },
+            React.createElement('div', { className:'form-check' },
+              React.createElement('input', { type:'checkbox', id:'avail-chk', checked:newItem.available, onChange: e=>setNewItem(i=>({...i,available:e.target.checked})) }),
+              React.createElement('label', { htmlFor:'avail-chk' }, 'Available')
+            )
+          )
+        ),
+        React.createElement('div', { style:{display:'flex',justifyContent:'flex-end'} },
+          React.createElement('button', { className:'btn-gold', onClick:addMenuItem, disabled:!!busy.addMenu },
+            busy.addMenu ? [React.createElement('span',{key:'s',className:'btn-spinner'}),'Adding…'] : '+ Add Item'
+          )
+        )
+      ),
+      menuLoading
+        ? React.createElement('div', { className:'loading-st' }, React.createElement('div',{className:'loader-ring'}), React.createElement('p',null,'Loading menu…'))
+        : React.createElement('div', { className:'menu-list' },
+            menu.map(item =>
+              React.createElement('div', { key:item.name, className:'menu-item-card' },
+                React.createElement('div', { className:'mic-top' },
+                  React.createElement('span', { className:'mic-name' }, esc(item.name)),
+                  React.createElement('span', { className:'mic-price' }, `₹${item.price}`)
+                ),
+                React.createElement('span', { className:'mic-cat' }, esc(item.category)),
+                item.description && React.createElement('div', { className:'mic-desc' }, esc(item.description)),
+                item.estimateTime > 0
+                  ? React.createElement('div', { className:'mic-time' }, `⏱ ${item.estimateTime} min to cook`)
+                  : React.createElement('div', { className:'mic-time', style:{color:'var(--text3)'} }, `⏱ No cook time set`),
+                React.createElement('div', { className:`mic-avail ${item.available?'y':'n'}` }, item.available ? '● Available' : '● Unavailable')
+              )
+            )
+          )
+    );
+  }
+
+  function renderStory() {
+    return React.createElement('div', { className:'story-section page-enter' },
+      React.createElement('div', { className:'section-header' },
+        React.createElement('div', null,
+          React.createElement('h2', { className:'section-title' }, 'Story'),
+          React.createElement('div', { className:'section-sub' }, 'Share events, notices, pictures and moments with your guests')
+        )
+      ),
+      React.createElement('div', { className:'card', style:{marginBottom:'28px'} },
+        React.createElement('h3', { style:{fontFamily:'Syne',fontSize:'14px',fontWeight:700,color:'var(--text)',marginBottom:'18px'} }, '+ New Post'),
+        React.createElement('div', { className:'form-row triple' },
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Post Type'),
+            React.createElement('select', { value:newStory.type, onChange:e=>setNewStory(s=>({...s,type:e.target.value})) },
+              ['post','event','notice','photo'].map(t=>React.createElement('option',{key:t,value:t},t.charAt(0).toUpperCase()+t.slice(1)))
+            )
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Title'),
+            React.createElement('input', { type:'text', placeholder:'Post title…', value:newStory.title, onChange:e=>setNewStory(s=>({...s,title:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Tags'),
+            React.createElement('input', { type:'text', placeholder:'food, event…', value:newStory.tags, onChange:e=>setNewStory(s=>({...s,tags:e.target.value})) })
+          )
+        ),
+        React.createElement('div', { className:'form-row' },
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Content'),
+            React.createElement('textarea', { placeholder:'Write your post…', value:newStory.content, onChange:e=>setNewStory(s=>({...s,content:e.target.value})) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', null, 'Image URL'),
+            React.createElement('input', { type:'url', placeholder:'https://…', value:newStory.imageUrl, onChange:e=>setNewStory(s=>({...s,imageUrl:e.target.value})) })
+          )
+        ),
+        React.createElement('div', { style:{display:'flex',justifyContent:'space-between',alignItems:'center'} },
+          React.createElement('div', { className:'form-check' },
+            React.createElement('input', { type:'checkbox', id:'pin-chk', checked:newStory.pinned, onChange:e=>setNewStory(s=>({...s,pinned:e.target.checked})) }),
+            React.createElement('label', { htmlFor:'pin-chk' }, '📌 Pin this post')
+          ),
+          React.createElement('button', { className:'btn-gold', onClick:addStoryPost, disabled:storyBusy },
+            storyBusy ? [React.createElement('span',{key:'s',className:'btn-spinner'}),'Publishing…'] : '✦ Publish Post'
+          )
+        )
+      ),
+      storyLoading
+        ? React.createElement('div', { className:'loading-st' }, React.createElement('div',{className:'loader-ring'}), React.createElement('p',null,'Loading posts…'))
+        : story.length === 0
+          ? React.createElement('div', { className:'empty-st' }, React.createElement('div',{className:'empty-ico'},'◎'), React.createElement('p',null,'No posts yet. Publish one above!'))
+          : React.createElement('div', { className:'story-grid' },
+              story.map((post,i) => {
+                const typeTag = { post:'tag-post', event:'tag-event', notice:'tag-notice', photo:'tag-photo' }[post.type] || 'tag-post';
+                const imgH = heightClasses[i % heightClasses.length];
+                return React.createElement('div', { key:post.storyId, className:'story-card' },
+                  post.imageUrl && React.createElement('img',{ src:post.imageUrl, alt:post.title||'Story', className:`story-card-img ${imgH}`, onError:e=>{e.target.style.display='none'} }),
+                  React.createElement('div', { className:'story-card-body' },
+                    React.createElement('span', { className:`story-type-tag ${typeTag}` }, post.type),
+                    post.pinned && React.createElement('span', { className:'story-pin', style:{marginLeft:'6px'} }, '📌'),
+                    post.title && React.createElement('div', { className:'story-card-title' }, esc(post.title)),
+                    post.content && React.createElement('div', { className:'story-card-content' }, esc(post.content)),
+                    React.createElement('div', { className:'story-card-footer' },
+                      React.createElement('span', { className:'story-card-date' }, fmtShortDate(post.timestamp)),
+                      React.createElement('div', { className:'story-card-actions' },
+                        React.createElement('button', { className:'btn-danger', onClick:()=>deleteStoryPost(post.storyId) }, '✕ Delete')
+                      )
+                    )
+                  )
+                );
+              })
+            )
+    );
+  }
+
+  function renderQuickOrder() {
+    return React.createElement('div', { className:'page-enter' },
+      React.createElement('div', { className:'section-header' },
+        React.createElement('h2', { className:'section-title' }, 'Quick Order'),
+        React.createElement('div', { className:'section-sub' }, 'Place an instant order for walk-in or phone guests')
+      ),
+      React.createElement('div', { className:'quick-order-form' },
+        React.createElement('div', null,
+          React.createElement('div', { className:'card', style:{marginBottom:'16px'} },
+            React.createElement('div', { className:'form-row' },
+              React.createElement('div', { className:'form-group' },
+                React.createElement('label', null, 'Table Number'),
+                React.createElement('input', { type:'number', placeholder:'e.g. 5', value:qoTable, onChange:e=>setQoTable(e.target.value) })
+              ),
+              React.createElement('div', { className:'form-group' },
+                React.createElement('label', null, 'Guest Name (optional)'),
+                React.createElement('input', { type:'text', placeholder:'Walk-in', value:qoName, onChange:e=>setQoName(e.target.value) })
+              )
+            )
+          ),
+          React.createElement('div', { className:'card' },
+            React.createElement('div', { className:'section-sub', style:{marginBottom:'12px'} }, 'Select items:'),
+            menuLoading
+              ? React.createElement('div', { className:'loading-st', style:{padding:'24px'} }, React.createElement('div',{className:'loader-ring'}))
+              : React.createElement('div', { className:'qo-menu-grid' },
+                  menu.filter(i=>i.available).map(item =>
+                    React.createElement('div', { key:item.name, className:'qo-item-row' },
+                      React.createElement('div', { className:'qo-item-name' }, esc(item.name)),
+                      item.estimateTime > 0 && React.createElement('div', { style:{fontSize:'10px',color:'var(--sky-lt)'} }, `⏱${item.estimateTime}m`),
+                      React.createElement('div', { className:'qo-item-price' }, `₹${item.price}`),
+                      React.createElement('div', { className:'qo-qty-ctrl' },
+                        React.createElement('button', { className:'qo-qty-btn', onClick:()=>qoUpdateCart(item,-1) }, '−'),
+                        React.createElement('span', { className:'qo-qty-val' }, qoCart[item.name]?.qty||0),
+                        React.createElement('button', { className:'qo-qty-btn', onClick:()=>qoUpdateCart(item,1) }, '+')
+                      )
+                    )
+                  )
+                )
+          )
+        ),
+        React.createElement('div', null,
+          React.createElement('div', { className:'card', style:{position:'sticky',top:'76px'} },
+            React.createElement('div', { className:'qo-summary-title' }, 'Order Summary'),
+            qoItems.length === 0
+              ? React.createElement('div', { style:{color:'var(--text3)',fontSize:'12.5px',padding:'16px 0'} }, 'No items selected yet.')
+              : React.createElement('div', { className:'qo-summary' },
+                  qoItems.map((x,i) =>
+                    React.createElement('div', { key:i, className:'qo-summary-row' },
+                      React.createElement('span', null, `${esc(x.item.name)} ×${x.qty}`),
+                      React.createElement('span', null, `₹${(x.item.price*x.qty).toFixed(0)}`)
+                    )
+                  ),
+                  React.createElement('div', { className:'qo-summary-total' },
+                    React.createElement('span', null, 'Total'),
+                    React.createElement('span', null, `₹${qoTotal.toFixed(0)}`)
+                  )
+                ),
+            React.createElement('button', {
+              className:'btn-gold', style:{width:'100%',marginTop:'18px'},
+              onClick:placeQuickOrder, disabled:qoBusy||qoItems.length===0||!qoTable
+            }, qoBusy ? [React.createElement('span',{key:'s',className:'btn-spinner'}),'Placing…'] : '⊕ Place Order')
+          )
+        )
+      )
+    );
+  }
+
+  function renderPage() {
+    if (page === 'orders')    return renderOrders();
+    if (page === 'kitchen')   return renderKitchen();
+    if (page === 'analytics') return renderAnalytics();
+    if (page === 'inventory') return renderInventory();
+    if (page === 'story')     return renderStory();
+    if (page === 'quickorder')return renderQuickOrder();
+    if (page === 'menu')      return renderMenu();
+    return null;
+  }
+
+  const pendingCount  = orders.filter(o => o.paymentStatus !== 'paid').length;
+  const kitchenCount  = kitchen.filter(b => b.orders.some(o => o.kitchenStatus !== 'Ready to serve' && o.kitchenStatus !== 'Cooked')).length;
+  const invAlertCount = invAlerts.length;
+
+  return React.createElement(React.Fragment, null,
+    React.createElement('aside', { className:'sidebar' },
+      React.createElement('div', { className:'sidebar-brand' },
+        React.createElement('div', { className:'brand-script' }, 'ATELIER'),
+        React.createElement('div', { className:'brand-sub' }, 'Admin Console v4')
+      ),
+      NAV.map(n =>
+        React.createElement('button', { key:n.id, className:`nav-item ${page===n.id?'active':''}`, onClick:()=>navTo(n.id) },
+          React.createElement('span', { className:'nav-ico' }, n.ico),
+          React.createElement('span', null, n.label),
+          n.id === 'orders' && pendingCount > 0 && React.createElement('span',{style:{marginLeft:'auto',background:'var(--ember)',color:'#fff',borderRadius:'10px',fontSize:'10px',padding:'2px 7px',fontWeight:800}},pendingCount),
+          n.id === 'kitchen' && kitchenCount > 0 && React.createElement('span',{style:{marginLeft:'auto',background:'var(--gold-dk)',color:'#1a1200',borderRadius:'10px',fontSize:'10px',padding:'2px 7px',fontWeight:800}},kitchenCount),
+          n.id === 'inventory' && invAlertCount > 0 && React.createElement('span',{style:{marginLeft:'auto',background:'var(--ember)',color:'#fff',borderRadius:'10px',fontSize:'10px',padding:'2px 7px',fontWeight:800}},invAlertCount)
+        )
+      ),
+      React.createElement('div', { className:'sidebar-footer' },
+        React.createElement('div', { className:'admin-chip' }, '⚙ Admin · v4.0')
+      )
+    ),
+    React.createElement('main', { className:'main' },
+      React.createElement('div', { className:'top-bar' },
+        React.createElement('span', { className:'top-bar-title' },
+          (NAV.find(n=>n.id===page)?.ico||'') + ' ' + (NAV.find(n=>n.id===page)?.label||'')
+        ),
+        React.createElement('div', { className:'top-bar-right' },
+          invAlertCount > 0 && React.createElement('span', { style:{fontSize:'11px',color:'var(--ember-lt)',background:'rgba(212,98,42,0.12)',padding:'3px 10px',borderRadius:'6px',cursor:'pointer'}, onClick:()=>navTo('inventory') }, `⚠ ${invAlertCount} stock alert${invAlertCount>1?'s':''}`),
+          React.createElement('div', { className:'status-dot' }),
+          React.createElement('span', { className:'status-txt' }, 'Live')
+        )
+      ),
+      React.createElement('div', { className:'content' }, renderPage())
+    ),
+    renderInvoiceModal(),
+    React.createElement('div', { className:`toast-bar ${toast.show?'show':''}` }, toast.msg)
+  );
+}
+
+createRoot(document.getElementById('root')).render(React.createElement(React.StrictMode, null, React.createElement(App)));
+</script>
+</body>
+</html>

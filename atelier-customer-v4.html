@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier — Guest Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:    #FFF5E4;
+  --blush:    #FFE3E1;
+  --rose:     #FFD1D1;
+  --coral:    #FF9494;
+  --coral-dk: #e07070;
+  --white:    #ffffff;
+  --text:     #3a2a2a;
+  --text2:    #7a5a5a;
+  --text3:    #b09090;
+  --border:   #FFD1D1;
+  --border2:  rgba(255,148,148,0.18);
+  --surface:  #fffaf8;
+  --surface2: #fff0ed;
+  --radius:   16px;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 2px 16px rgba(255,100,100,0.07);
+  --shadow:    0 8px 40px rgba(200,80,80,0.1);
+  --shadow-lg: 0 20px 60px rgba(200,80,80,0.15);
+  --tr:        .26s cubic-bezier(.22,1,.36,1);
+  --tr-fast:   .16s cubic-bezier(.22,1,.36,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body, #root {
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* ── TOP NAV ── */
+.top-nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(255,245,228,0.92);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--border2);
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  transition: box-shadow var(--tr);
+}
+.top-nav.scrolled { box-shadow: 0 2px 24px rgba(255,100,100,0.1); }
+.brand-script {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-style: italic; font-weight: 500;
+  color: var(--coral-dk);
+  letter-spacing: .02em;
+  text-decoration: none;
+}
+.nav-center {
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(255,209,209,0.3);
+  border: 1px solid var(--border);
+  border-radius: 40px; padding: 4px;
+}
+.nav-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 30px;
+  font-family: 'Jost', sans-serif; font-size: 12.5px; font-weight: 500;
+  color: var(--text2); border: none; background: transparent;
+  cursor: pointer; transition: all var(--tr-fast); white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); background: rgba(255,209,209,0.5); }
+.nav-tab.active { background: var(--coral); color: #fff; font-weight: 600; box-shadow: 0 2px 10px rgba(255,148,148,0.4); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-table-chip {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  color: var(--coral-dk); background: rgba(255,148,148,0.12);
+  border: 1px solid rgba(255,148,148,0.4); border-radius: 6px; padding: 4px 10px;
+}
+.nav-welcome {
+  font-size: 12px; color: var(--text2); font-weight: 400;
+}
+.nav-welcome strong { color: var(--text); font-weight: 600; }
+.session-timer { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; }
+.timer-dot { width: 6px; height: 6px; border-radius: 50%; background: #84c98a; animation: pulse-dot 2s infinite; }
+.session-timer.warn .timer-dot { background: var(--coral); }
+.session-timer.warn .timer-val { color: var(--coral); }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.cart-fab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 18px; border-radius: 30px; border: none;
+  background: linear-gradient(135deg, var(--coral-dk), var(--coral));
+  color: #fff; font-family: 'Jost', sans-serif; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; position: relative; transition: all var(--tr);
+  box-shadow: 0 4px 16px rgba(255,100,100,0.3);
+}
+.cart-fab:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,100,100,0.45); }
+.cart-badge {
+  position: absolute; top: -6px; right: -6px;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: #e25c5c; color: #fff; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--cream); animation: badge-pop .25s var(--tr);
+}
+@keyframes badge-pop { 0%{transform:scale(0)} 70%{transform:scale(1.2)} 100%{transform:scale(1)} }
+/* ── PAGE ENTER ── */
+.page-enter { animation: pageIn .38s cubic-bezier(.22,1,.36,1) both; }
+@keyframes pageIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+/* ── LOGIN PAGE ── */
+.login-page { min-height: 100vh; display: flex; }
+.login-visual { flex: 0 0 56%; position: relative; overflow: hidden; }
+.login-bg-img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.7) saturate(1.1); animation: img-reveal 1.2s both; transform: scale(1.02); }
+@keyframes img-reveal { from{filter:brightness(0);transform:scale(1.06)} to{filter:brightness(.7) saturate(1.1);transform:scale(1.02)} }
+.login-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,209,209,0.18) 0%, rgba(255,145,144,0.06) 100%); }
+.login-quote-card {
+  position: absolute; bottom: 44px; left: 36px; right: 36px;
+  background: rgba(255,245,228,0.88); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,148,148,0.25); border-radius: var(--radius-lg);
+  padding: 28px 32px; max-width: 400px; animation: slide-up .9s .3s both;
+}
+@keyframes slide-up { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:none} }
+.quote-mark { font-family: 'Cormorant Garamond', serif; font-size: 60px; color: var(--coral); opacity: .6; line-height: .6; margin-bottom: 10px; }
+.login-quote-card p { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-style: italic; color: var(--text); line-height: 1.55; margin-bottom: 12px; }
+.login-quote-card cite { font-size: 10.5px; color: var(--coral-dk); letter-spacing: .1em; font-weight: 600; font-style: normal; }
+.login-panel {
+  flex: 0 0 44%;
+  background: var(--white); border-left: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  padding: 56px 44px;
+}
+.login-inner { width: 100%; max-width: 340px; }
+.logo-wrap { margin-bottom: 40px; }
+.logo-script { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-style: italic; color: var(--coral-dk); line-height: 1; }
+.logo-eyebrow { font-size: 10px; letter-spacing: .2em; color: var(--text3); font-weight: 500; margin-top: 2px; }
+.login-heading h1 { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 400; color: var(--text); line-height: 1.2; margin-bottom: 8px; }
+.login-heading h1 em { color: var(--coral-dk); font-style: italic; display: block; }
+.login-heading p { font-size: 13.5px; color: var(--text2); line-height: 1.65; margin-bottom: 30px; }
+.form-field { margin-bottom: 20px; }
+.form-field label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text3); margin-bottom: 9px; }
+.input-wrap { position: relative; }
+.input-wrap input {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1.5px solid rgba(255,148,148,0.3);
+  color: var(--text); font-family: 'Jost', sans-serif; font-size: 14.5px;
+  padding: 12px 0; outline: none; caret-color: var(--coral);
+  transition: border-color var(--tr), background var(--tr);
+}
+.input-wrap input:focus { border-bottom-color: var(--coral); }
+.input-wrap input::placeholder { color: var(--text3); }
+.btn-primary {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 15px 24px; border-radius: 12px; border: none;
+  background: linear-gradient(135deg, var(--coral-dk) 0%, var(--coral) 50%, #ffb0b0 100%);
+  background-size: 200% 100%; background-position: 100% 0;
+  color: #fff; font-family: 'Jost', sans-serif; font-size: 14.5px; font-weight: 700;
+  cursor: pointer; letter-spacing: .03em;
+  transition: all var(--tr);
+  box-shadow: 0 4px 20px rgba(255,100,100,0.28);
+  margin-top: 8px;
+}
+.btn-primary:hover:not(:disabled) { background-position: 0 0; transform: translateY(-2px); box-shadow: 0 10px 36px rgba(255,100,100,0.42); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.btn-arrow { transition: transform var(--tr); }
+.btn-primary:hover .btn-arrow { transform: translateX(4px); }
+.login-assist { text-align: center; font-size: 11.5px; color: var(--text3); margin-top: 12px; }
+.login-assist span { color: var(--coral-dk); cursor: pointer; }
+/* ── STORY NAV SECTION ── */
+.story-nav-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 30px;
+  font-family: 'Jost', sans-serif; font-size: 12.5px; font-weight: 500;
+  color: var(--text2); border: none; background: transparent;
+  cursor: pointer; transition: all var(--tr-fast); white-space: nowrap;
+}
+.story-nav-btn:hover { color: var(--text); background: rgba(255,209,209,0.5); }
+.story-nav-btn.active { background: var(--coral); color: #fff; font-weight: 600; box-shadow: 0 2px 10px rgba(255,148,148,0.4); }
+/* Story Page */
+.story-page { min-height: 100vh; padding-bottom: 60px; }
+.story-hero { padding: 44px 36px 32px; border-bottom: 1px solid var(--border2); }
+.story-hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--coral); margin-bottom: 10px; }
+.story-hero-title { font-family: 'Cormorant Garamond', serif; font-size: 46px; font-weight: 400; color: var(--text); line-height: 1; margin-bottom: 12px; }
+.story-hero-title em { color: var(--coral-dk); font-style: italic; display: block; }
+.story-hero-sub { font-size: 13.5px; color: var(--text2); line-height: 1.7; max-width: 420px; }
+/* Filter pills */
+.story-filter-strip { display: flex; gap: 8px; padding: 18px 36px; overflow-x: auto; scrollbar-width: none; flex-wrap: wrap; }
+.story-filter-strip::-webkit-scrollbar { display: none; }
+.story-pill {
+  flex-shrink: 0; white-space: nowrap;
+  padding: 7px 18px; border-radius: 40px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2); font-family: 'Jost', sans-serif;
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all var(--tr-fast);
+}
+.story-pill.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+.story-pill:hover:not(.active) { border-color: var(--coral); color: var(--coral); }
+/* Asymmetric masonry grid */
+.story-masonry {
+  padding: 28px 36px;
+  columns: 3;
+  column-gap: 20px;
+}
+@media (max-width: 900px) { .story-masonry { columns: 2; padding: 20px 20px; } }
+@media (max-width: 560px) { .story-masonry { columns: 1; padding: 16px 16px; } }
+.sc { /* story card */
+  break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 20px;
+  background: var(--white);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform var(--tr), box-shadow var(--tr), border-color var(--tr);
+  position: relative;
+}
+.sc:hover { transform: translateY(-4px) rotate(0.3deg); box-shadow: var(--shadow-lg); border-color: var(--coral); }
+/* Alternating card skew for asymmetric feel */
+.sc:nth-child(3n+2) { transform-origin: top left; }
+.sc:nth-child(3n+2):hover { transform: translateY(-4px) rotate(-0.3deg); }
+/* Image with varying heights via nth-child */
+.sc-img-wrap { position: relative; overflow: hidden; }
+.sc-img { width: 100%; display: block; object-fit: cover; transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.sc:hover .sc-img { transform: scale(1.04); }
+.sc:nth-child(4n+1) .sc-img { height: 220px; }
+.sc:nth-child(4n+2) .sc-img { height: 160px; }
+.sc:nth-child(4n+3) .sc-img { height: 280px; }
+.sc:nth-child(4n+0) .sc-img { height: 180px; }
+/* Type badge overlay */
+.sc-type-badge {
+  position: absolute; top: 12px; left: 12px;
+  font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 20px; backdrop-filter: blur(10px);
+}
+.sc-type-post    { background: rgba(255,148,148,0.85); color: #fff; }
+.sc-type-event   { background: rgba(100,149,237,0.85); color: #fff; }
+.sc-type-notice  { background: rgba(255,193,7,0.9); color: #3a2a2a; }
+.sc-type-photo   { background: rgba(74,173,90,0.85); color: #fff; }
+.sc-pin { position: absolute; top: 12px; right: 12px; font-size: 16px; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3)); }
+/* Body */
+.sc-body { padding: 16px 18px 18px; }
+.sc-date { font-size: 10px; color: var(--text3); font-weight: 500; letter-spacing: .06em; margin-bottom: 6px; text-transform: uppercase; }
+.sc-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--text); line-height: 1.25; margin-bottom: 8px; }
+.sc-content { font-size: 13px; color: var(--text2); line-height: 1.65; margin-bottom: 10px; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.sc-tag { font-size: 9.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; background: var(--surface2); color: var(--coral-dk); border: 1px solid var(--border); }
+/* Pinned accent */
+.sc.pinned { border-color: rgba(255,148,148,0.4); }
+.sc.pinned::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--coral-dk),var(--coral)); }
+/* Photo-only card (no text) */
+.sc.photo-only .sc-img { height: 240px; }
+.sc.photo-only:nth-child(4n+1) .sc-img { height: 320px; }
+/* Story empty */
+.story-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:80px 20px; color:var(--text2); text-align:center; }
+.story-empty-ico { font-size:48px; opacity:.25; }
+.menu-hero {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 20px; padding: 44px 36px 28px;
+  border-bottom: 1px solid var(--border2);
+}
+.hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--coral); margin-bottom: 10px; }
+.hero-title { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 400; color: var(--text); line-height: 1; margin-bottom: 12px; }
+.hero-title em { color: var(--coral-dk); font-style: italic; display: block; }
+.hero-sub { font-size: 13.5px; color: var(--text2); line-height: 1.7; max-width: 380px; }
+.search-box { position: relative; align-self: flex-end; }
+.search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 13px; pointer-events: none; }
+.search-inp {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 40px; padding: 11px 38px; width: 230px;
+  font-family: 'Jost', sans-serif; font-size: 13px; color: var(--text);
+  outline: none; transition: all var(--tr); caret-color: var(--coral);
+}
+.search-inp:focus { border-color: var(--coral); background: #fff; box-shadow: 0 0 0 3px rgba(255,148,148,0.12); }
+.search-inp::placeholder { color: var(--text3); }
+.search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text3); font-size: 17px; cursor: pointer; transition: color var(--tr-fast); }
+.search-clear:hover { color: var(--text); }
+.cat-strip { display: flex; gap: 8px; padding: 18px 36px; overflow-x: auto; scrollbar-width: none; }
+.cat-strip::-webkit-scrollbar { display: none; }
+.cat-pill {
+  flex-shrink: 0; white-space: nowrap;
+  padding: 8px 20px; border-radius: 40px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2); font-family: 'Jost', sans-serif;
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all var(--tr-fast);
+}
+.cat-pill:hover:not(.active) { color: var(--coral-dk); background: rgba(255,209,209,0.3); border-color: var(--coral); }
+.cat-pill.active { background: var(--coral); border-color: var(--coral); color: #fff; font-weight: 600; box-shadow: 0 3px 14px rgba(255,100,100,0.3); }
+.menu-grid-wrap { padding: 8px 36px 60px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
+.menu-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  display: flex; flex-direction: column; overflow: hidden;
+  transition: transform var(--tr), box-shadow var(--tr), border-color var(--tr);
+  animation: card-reveal .4s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes card-reveal { from{opacity:0;transform:translateY(14px) scale(.97)} to{opacity:1;transform:none} }
+.menu-card:hover { transform: translateY(-5px); box-shadow: 0 16px 50px rgba(200,80,80,0.12); border-color: rgba(255,148,148,0.4); }
+.menu-card.unavailable { opacity: .4; pointer-events: none; }
+.card-img-wrap { position: relative; width: 100%; aspect-ratio: 4/3; overflow: hidden; flex-shrink: 0; }
+.card-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .55s, filter .4s; }
+.menu-card:hover .card-img { transform: scale(1.06); filter: brightness(1.06); }
+.card-img-ph { width: 100%; height: 100%; background: linear-gradient(135deg, var(--blush), var(--rose)); display: flex; align-items: center; justify-content: center; font-size: 42px; opacity: .5; }
+.card-veg-dot { position: absolute; top: 11px; right: 11px; width: 14px; height: 14px; border-radius: 4px; border: 2px solid; }
+.card-veg-dot.veg { border-color: #4caf50; }
+.card-veg-dot.veg::after { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: #4caf50; margin: 2px auto; }
+.card-veg-dot.non-veg { border-color: #c0392b; }
+.card-veg-dot.non-veg::after { content: '▲'; color: #c0392b; display: flex; align-items: center; justify-content: center; font-size: 7px; height: 100%; }
+.card-body { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 10px; gap: 6px; }
+.card-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.card-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--text); line-height: 1.2; flex: 1; }
+.card-price { font-size: 17px; font-weight: 600; color: var(--coral-dk); white-space: nowrap; }
+.card-desc { font-size: 11.5px; color: var(--text2); line-height: 1.65; flex: 1; }
+.card-rating { display: flex; align-items: center; gap: 5px; }
+.stars-row { display: flex; gap: 1px; }
+.star { font-size: 12px; color: var(--border); transition: color var(--tr-fast); }
+.star.filled { color: var(--coral); }
+.star.sm { font-size: 10px; }
+.rating-val { font-size: 11px; font-weight: 700; color: var(--coral-dk); }
+.rating-cnt { font-size: 10px; color: var(--text3); }
+.avail-tag { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.avail-tag.avail { color: #5baa68; }
+.avail-tag.unavail { color: #c0392b; }
+.card-foot { padding: 10px 18px 15px; border-top: 1px solid var(--border2); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.add-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2);
+  font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all var(--tr-fast);
+}
+.add-btn:hover { color: var(--coral-dk); border-color: var(--coral); background: rgba(255,209,209,0.18); }
+.add-btn:disabled { opacity: .4; cursor: not-allowed; }
+.add-plus { font-size: 15px; font-weight: 300; }
+.qty-ctrl { display: flex; align-items: center; gap: 8px; }
+.qty-btn {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text2); font-size: 18px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all var(--tr-fast);
+}
+.qty-btn:hover { border-color: var(--coral); color: var(--coral-dk); background: rgba(255,209,209,0.3); }
+.qty-val { min-width: 22px; text-align: center; font-size: 14.5px; font-weight: 700; color: var(--text); }
+.card-cat-tag { font-size: 10px; color: var(--text3); letter-spacing: .06em; }
+/* ── LOADING / EMPTY ── */
+.loading-state, .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 72px 20px; color: var(--text2); }
+.loader-ring { width: 36px; height: 36px; border: 2px solid var(--border); border-top-color: var(--coral); border-radius: 50%; animation: spin .8s linear infinite; }
+.empty-ico { font-size: 38px; opacity: .2; color: var(--coral); }
+/* ── ORDERS PAGE ── */
+.orders-page { min-height: 100vh; }
+.orders-layout { max-width: 1120px; margin: 0 auto; padding: 36px; display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; }
+.orders-header { margin-bottom: 28px; }
+.orders-title { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 400; color: var(--text); line-height: 1.05; margin-bottom: 8px; }
+.orders-title em { font-style: italic; color: var(--coral-dk); font-size: 52px; display: block; }
+.orders-sub { font-size: 13.5px; color: var(--text2); line-height: 1.7; max-width: 480px; }
+.orders-total-banner {
+  background: linear-gradient(135deg, var(--blush), var(--rose));
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 22px;
+  display: flex; justify-content: space-between; align-items: center;
+  border: 1px solid rgba(255,148,148,0.2);
+}
+.otb-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text2); text-transform: uppercase; }
+.otb-total { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--coral-dk); font-weight: 500; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2);
+  font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all var(--tr-fast); margin-bottom: 24px;
+}
+.back-btn:hover { border-color: var(--coral); color: var(--coral-dk); background: rgba(255,209,209,0.15); }
+.order-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 18px;
+  box-shadow: var(--shadow-sm); transition: border-color var(--tr);
+  animation: card-reveal .4s cubic-bezier(.22,1,.36,1) both;
+}
+.order-card:hover { border-color: rgba(255,148,148,0.3); }
+.oc-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border2); }
+.oc-label { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); margin-bottom: 3px; }
+.oc-id { font-family: monospace; font-size: 11px; color: var(--text2); }
+.oc-total { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--coral-dk); font-weight: 500; }
+.item-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border2); }
+.item-row:last-child { border-bottom: none; }
+.item-thumb { width: 50px; height: 50px; border-radius: 10px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+.item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-size: 13.5px; font-weight: 500; margin-bottom: 2px; }
+.item-qty { font-size: 11px; color: var(--text3); }
+.item-price { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+/* Tracking status badges */
+.status-badge { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; padding: 5px 10px; border-radius: 6px; flex-shrink: 0; transition: all .5s; }
+.status-badge.placed { background: rgba(100,140,255,0.12); color: #5a7aee; }
+.status-badge.cooking { background: rgba(255,148,80,0.15); color: #d4622a; animation: cook-glow 2s infinite; }
+.status-badge.ready { background: rgba(80,180,100,0.15); color: #3a9a58; }
+@keyframes cook-glow { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 10px rgba(212,98,42,0.4)} }
+/* Tracking stepper */
+.tracking-bar { display: flex; align-items: center; gap: 0; margin-top: 8px; }
+.track-step { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.track-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); background: #fff; transition: all .4s; }
+.track-dot.done { background: var(--coral); border-color: var(--coral); }
+.track-dot.active { background: var(--coral); border-color: var(--coral); box-shadow: 0 0 8px rgba(255,100,100,0.5); }
+.track-label { font-size: 9px; color: var(--text3); margin-top: 4px; text-align: center; }
+.track-label.active { color: var(--coral-dk); font-weight: 600; }
+.track-line { flex: 1; height: 2px; background: var(--border); margin-bottom: 12px; transition: background .4s; }
+.track-line.done { background: var(--coral); }
+/* Bill Panel */
+.bill-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  position: sticky; top: 80px;
+  animation: card-reveal .5s .1s both;
+}
+.bill-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border2); }
+.bill-table { font-size: 14.5px; font-weight: 700; color: var(--text); }
+.bill-ico { font-size: 17px; }
+.bill-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 9px; }
+.bill-name { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--text); }
+.bill-amt { font-size: 12px; color: var(--text2); white-space: nowrap; }
+.bill-divider { height: 1px; background: var(--border); margin: 12px 0; }
+.bill-subtotal, .bill-tax { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 7px; }
+.bill-total {
+  display: flex; justify-content: space-between;
+  background: linear-gradient(135deg, var(--blush), var(--rose));
+  border-radius: 10px; padding: 12px 14px; margin: 12px 0;
+  font-size: 15px; font-weight: 800; color: var(--coral-dk);
+}
+.btn-check {
+  width: 100%; padding: 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: transparent;
+  font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600;
+  color: var(--text2); cursor: pointer; transition: all var(--tr);
+}
+.btn-check:hover { border-color: var(--coral); color: var(--coral-dk); background: rgba(255,209,209,0.15); }
+.gratuity-note { text-align: center; font-size: 10px; color: var(--text3); margin-top: 8px; }
+/* ── HISTORY PAGE ── */
+.history-page, .section-wrap { min-height: 100vh; }
+.section-wrap-inner { max-width: 780px; margin: 0 auto; padding: 36px; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 400; color: var(--text); margin-bottom: 26px; line-height: 1; }
+.section-title em { color: var(--coral-dk); font-style: italic; }
+.hist-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 16px;
+  transition: border-color var(--tr), transform var(--tr);
+  animation: card-reveal .4s both;
+}
+.hist-card:hover { border-color: rgba(255,148,148,0.3); transform: translateX(4px); }
+.hist-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border2); }
+.hist-id { font-family: monospace; font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+.hist-date { font-size: 12px; color: var(--text2); }
+.paid-pill { background: rgba(80,170,100,0.12); color: #3a8e52; font-size: 10px; font-weight: 800; letter-spacing: .07em; padding: 4px 11px; border-radius: 6px; }
+.hist-row { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text2); padding: 5px 0; }
+.hist-total { display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border2); font-size: 14.5px; font-weight: 700; color: var(--coral-dk); }
+.review-prompt-btn {
+  margin-top: 12px; width: 100%; padding: 9px 14px; border-radius: 8px;
+  border: 1px dashed var(--coral); background: rgba(255,209,209,0.1);
+  font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600;
+  color: var(--coral-dk); cursor: pointer; transition: all var(--tr-fast);
+}
+.review-prompt-btn:hover { background: rgba(255,209,209,0.25); }
+.review-prompt-btn.done { border-style: solid; border-color: var(--border); color: var(--text3); cursor: default; }
+/* ── CART DRAWER ── */
+.cart-overlay { position: fixed; inset: 0; background: rgba(58,42,42,0.5); backdrop-filter: blur(6px); z-index: 400; display: none; }
+.cart-overlay.open { display: block; animation: fade-in .25s; }
+@keyframes fade-in { from{opacity:0} to{opacity:1} }
+.cart-drawer {
+  position: fixed; top: 0; bottom: 0; right: -110%; width: 100%; max-width: 430px;
+  background: var(--white); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; z-index: 500;
+  transition: right .3s cubic-bezier(.22,1,.36,1);
+  box-shadow: -16px 0 60px rgba(200,80,80,0.12);
+}
+.cart-drawer.open { right: 0; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid var(--border); }
+.drawer-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--text); }
+.close-x {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text2); font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all var(--tr-fast);
+}
+.close-x:hover { background: var(--surface2); border-color: var(--coral); color: var(--text); }
+.drawer-body { flex: 1; padding: 22px 28px; overflow-y: auto; }
+.cart-empty { text-align: center; padding: 72px 0; }
+.cart-empty-ico { font-size: 44px; opacity: .15; margin-bottom: 14px; }
+.cart-empty p { font-size: 13px; color: var(--text3); line-height: 1.7; }
+.cart-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border2); animation: slide-in .22s; }
+@keyframes slide-in { from{opacity:0;transform:translateX(10px)} to{opacity:1} }
+.cr-info { flex: 1; }
+.cr-name { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+.cr-sub { font-size: 11px; color: var(--text3); }
+.cr-price { font-size: 13.5px; font-weight: 700; color: var(--coral-dk); white-space: nowrap; }
+.drawer-foot { padding: 20px 28px 28px; border-top: 1px solid var(--border); background: var(--surface); }
+.cart-total-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.total-val { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--coral-dk); }
+.btn-place {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 15px; border-radius: 12px; border: none;
+  background: linear-gradient(135deg, var(--coral-dk), var(--coral));
+  color: #fff; font-family: 'Jost', sans-serif; font-size: 14.5px; font-weight: 800;
+  cursor: pointer; transition: all var(--tr);
+  box-shadow: 0 4px 18px rgba(255,100,100,0.3);
+}
+.btn-place:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,100,100,0.44); }
+.btn-place:disabled { opacity: .4; cursor: not-allowed; }
+/* ── REVIEW MODAL ── */
+.modal-bg { position: fixed; inset: 0; z-index: 600; background: rgba(58,42,42,0.75); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-bg.open { display: flex; animation: fade-in .25s; }
+.review-modal {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); width: 100%; max-width: 430px;
+  padding: 36px 32px; box-shadow: var(--shadow-lg);
+  animation: modal-up .35s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes modal-up { from{opacity:0;transform:translateY(24px) scale(.96)} to{opacity:1;transform:none} }
+.rm-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #5baa68; margin-bottom: 8px; }
+.rm-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--text); margin-bottom: 6px; }
+.rm-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.65; }
+.rm-items-list { display: flex; flex-direction: column; gap: 12px; max-height: 320px; overflow-y: auto; margin-bottom: 22px; }
+.rm-item-block { background: var(--surface2); border: 1px solid var(--border2); border-radius: 12px; padding: 14px 16px; }
+.rm-item-name { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+.rm-stars { display: flex; gap: 5px; margin-bottom: 9px; }
+.rm-star { font-size: 26px; color: var(--border); background: none; border: none; cursor: pointer; opacity: .3; transition: all .14s; padding: 0; }
+.rm-star.lit { color: var(--coral); opacity: 1; text-shadow: 0 0 10px rgba(255,100,100,0.5); }
+.rm-star:hover { opacity: .6; transform: scale(1.15); }
+.rm-textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 11px; font-family: 'Jost', sans-serif; font-size: 12.5px;
+  color: var(--text); resize: none; min-height: 58px; outline: none;
+  transition: border-color var(--tr); caret-color: var(--coral);
+}
+.rm-textarea:focus { border-color: var(--coral); }
+.rm-actions { display: flex; gap: 10px; }
+.btn-skip { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: transparent; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all var(--tr); }
+.btn-skip:hover { border-color: var(--text2); color: var(--text); }
+.btn-submit-review { flex: 2; padding: 12px; border-radius: 10px; border: none; background: var(--coral); color: #fff; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; transition: all var(--tr); }
+.btn-submit-review:hover:not(:disabled) { background: var(--coral-dk); }
+.btn-submit-review:disabled { opacity: .5; cursor: not-allowed; }
+/* ── GOODBYE MODAL ── */
+.goodbye-modal {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); text-align: center;
+  width: 100%; max-width: 340px; padding: 44px 36px;
+  box-shadow: var(--shadow-lg); animation: modal-up .35s both;
+}
+.goodbye-icon { font-size: 52px; margin-bottom: 16px; }
+.goodbye-modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--text); margin-bottom: 8px; }
+.goodbye-modal p { font-size: 13px; color: var(--text2); line-height: 1.75; }
+.goodbye-dots { display: flex; justify-content: center; gap: 6px; margin-top: 22px; }
+.goodbye-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); opacity: .3; animation: dot-fade 1.2s infinite; }
+.goodbye-dot:nth-child(2) { animation-delay: .2s; }
+.goodbye-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes dot-fade { 0%,100%{opacity:.3} 50%{opacity:1} }
+/* ── SESSION EXPIRED MODAL ── */
+.session-modal { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); text-align: center; width: 100%; max-width: 340px; padding: 44px 36px; box-shadow: var(--shadow-lg); animation: modal-up .35s both; }
+.session-modal-icon { font-size: 48px; margin-bottom: 16px; }
+.session-modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--text); margin-bottom: 8px; }
+.session-modal p { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 24px; }
+/* ── TOAST ── */
+.toast-bar {
+  position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 88px);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 40px; padding: 12px 26px; font-size: 12.5px; font-weight: 600;
+  color: var(--text); pointer-events: none; white-space: nowrap; z-index: 999;
+  box-shadow: var(--shadow-lg); backdrop-filter: blur(16px);
+  transition: transform var(--tr);
+}
+.toast-bar.show { transform: translate(-50%, 0); }
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) { .orders-layout { grid-template-columns: 1fr; } .bill-panel { position: static; } }
+@media (max-width: 768px) {
+  .login-page { flex-direction: column; }
+  .login-visual { flex: none; height: 240px; }
+  .login-panel { flex: none; padding: 32px 22px; }
+  .top-nav { padding: 0 14px; }
+  .nav-center { gap: 2px; }
+  .nav-tab { padding: 6px 10px; font-size: 11.5px; }
+  .nav-table-chip, .session-timer { display: none; }
+  .menu-hero { padding: 24px 18px 20px; }
+  .hero-title { font-size: 38px; }
+  .cat-strip { padding: 14px 18px; }
+  .menu-grid-wrap { padding: 8px 18px 44px; }
+  .menu-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .orders-layout, .section-wrap-inner { padding: 22px 18px; }
+}
+@media (max-width: 480px) {
+  .menu-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+'use strict';
+
+const API_URL = 'give your google sheet api url';
+
+async function api(method, params) {
+  let url = API_URL, opts = { method };
+  if (method === 'GET') {
+    url += '?' + new URLSearchParams(params).toString();
+  } else {
+    opts.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    opts.body = new URLSearchParams(params).toString();
+  }
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const { useState, useEffect, useCallback, useRef } = React;
+const { createRoot } = ReactDOM;
+
+function App() {
+  const [page, setPage] = useState('login');
+  const [session, setSession] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ato_session') || 'null'); } catch { return null; }
+  });
+  const [expiry, setExpiry] = useState(() => parseInt(localStorage.getItem('ato_expiry') || '0'));
+  const [cart, setCart] = useState({});
+  const [menu, setMenu] = useState([]);
+  const [ratings, setRatings] = useState({}); // { itemName: { sum, count } }
+  const [catFilter, setCatFilter] = useState('All');
+  const [search, setSearch] = useState('');
+  const [cartOpen, setCartOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [toast, setToast] = useState({ msg: '', show: false });
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [timeStr, setTimeStr] = useState('60:00');
+  const [warn, setWarn] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [activeOrders, setActiveOrders] = useState([]);
+  const [itemStatuses, setItemStatuses] = useState({});
+  const [billSummary, setBillSummary] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [histLoading, setHistLoading] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [reviewModal, setReviewModal] = useState({ open: false, order: null });
+  const [reviewRatings, setReviewRatings] = useState({});
+  const [reviewTexts, setReviewTexts] = useState({});
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [showGoodbye, setShowGoodbye] = useState(false);
+  const [reviewedOrders, setReviewedOrders] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ato_reviewed') || '[]'); } catch { return []; }
+  });
+  const [cartBump, setCartBump] = useState(false);
+  const [storyPosts, setStoryPosts] = useState([]);
+  const [storyLoading, setStoryLoading] = useState(false);
+  const [storyFilter, setStoryFilter] = useState('All');
+  const timerRef = useRef(null);
+  const pollRef = useRef(null);
+  const navRef = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    setToast({ msg, show: true });
+    setTimeout(() => setToast(t => ({ ...t, show: false })), 3200);
+  }, []);
+
+  const doLogout = useCallback(() => {
+    clearInterval(timerRef.current);
+    clearInterval(pollRef.current);
+    localStorage.removeItem('ato_session');
+    localStorage.removeItem('ato_expiry');
+    setSession(null); setExpiry(0); setCart({}); setMenu([]);
+    setActiveOrders([]); setLoggedIn(false); setExpired(false);
+    setPage('login');
+  }, []);
+
+  const doPostReviewLogout = useCallback(() => {
+    setShowGoodbye(true);
+    setTimeout(() => {
+      setShowGoodbye(false);
+      clearInterval(timerRef.current);
+      clearInterval(pollRef.current);
+      localStorage.removeItem('ato_session');
+      localStorage.removeItem('ato_expiry');
+      setSession(null); setExpiry(0); setCart({}); setMenu([]);
+      setActiveOrders([]); setLoggedIn(false); setExpired(false);
+      setPage('login');
+    }, 3000);
+  }, []);
+
+  const startTimer = useCallback((exp) => {
+    clearInterval(timerRef.current);
+    const tick = () => {
+      const left = exp - Date.now();
+      if (left <= 0) { clearInterval(timerRef.current); setExpired(true); return; }
+      const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+      setTimeStr(`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
+      setWarn(left <= 300000);
+    };
+    tick();
+    timerRef.current = setInterval(tick, 1000);
+  }, []);
+
+  async function loadMenu() {
+    setMenuLoading(true);
+    try {
+      const [menuData, revData] = await Promise.all([
+        api('GET', { action: 'menu' }),
+        api('GET', { action: 'getReviews' }).catch(() => ({ reviews: [] }))
+      ]);
+      // Fix image field: support both 'image' and 'imageUrl' from sheet
+      const processed = (menuData.menu || []).map(item => ({
+        ...item,
+        imageUrl: item.image || item.imageUrl || ''
+      }));
+      setMenu(processed);
+      const agg = {};
+      (revData.reviews || []).forEach(r => {
+        if (!agg[r.itemName]) agg[r.itemName] = { sum: 0, count: 0 };
+        agg[r.itemName].sum += parseInt(r.rating) || 0;
+        agg[r.itemName].count++;
+      });
+      setRatings(agg);
+    } catch {
+      showToast('Failed to load menu');
+    } finally {
+      setMenuLoading(false);
+    }
+  }
+
+  async function fetchActiveOrders() {
+    if (!session) return;
+    try {
+      const data = await api('GET', { action: 'activeOrders', sessionId: session.sessionId });
+      const orders = data.orders || [];
+      setActiveOrders(orders);
+      if (orders.length) {
+        const items = [], totalAmt = orders.reduce((s, o) => {
+          let its = []; try { its = JSON.parse(o.items); } catch {}
+          items.push(...its);
+          return s + its.reduce((a, it) => a + it.price * it.qty, 0);
+        }, 0);
+        setBillSummary({ items, total: totalAmt });
+        const newStatuses = {};
+        orders.forEach(o => { newStatuses[o.orderId] = o.itemStatuses || {}; });
+        setItemStatuses(newStatuses);
+        // Poll for updates
+        clearInterval(pollRef.current);
+        pollRef.current = setInterval(async () => {
+          for (const o of orders) {
+            try {
+              const d = await api('GET', { action: 'itemStatuses', orderId: o.orderId });
+              setItemStatuses(s => ({ ...s, [o.orderId]: d.itemStatuses || {} }));
+              if (d.paymentStatus === 'paid') {
+                if (!reviewedOrders.includes(o.orderId)) {
+                  setReviewModal({ open: true, order: o });
+                }
+                fetchActiveOrders();
+                return;
+              }
+            } catch {}
+          }
+        }, 5000);
+      } else {
+        setBillSummary(null);
+        clearInterval(pollRef.current);
+      }
+    } catch {}
+  }
+
+  async function fetchHistory() {
+    if (!session) return;
+    setHistLoading(true);
+    try {
+      const data = await api('GET', { action: 'orderHistory', sessionId: session.sessionId });
+      setHistory(data.orders || []);
+    } catch {
+      showToast('Failed to load history');
+    } finally {
+      setHistLoading(false);
+    }
+  }
+
+  async function loadStory() {
+    setStoryLoading(true);
+    try {
+      const data = await api('GET', { action: 'getStory' });
+      setStoryPosts(data.posts || []);
+    } catch {
+      showToast('Could not load story posts');
+    } finally {
+      setStoryLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (session) {
+      if (expiry && Date.now() > expiry) { doLogout(); return; }
+      setLoggedIn(true);
+      setPage('menu');
+      loadMenu();
+      startTimer(expiry || Date.now() + 3600000);
+      return () => { clearInterval(timerRef.current); clearInterval(pollRef.current); };
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = document.querySelector('.top-nav');
+    if (!el) return;
+    const onScroll = () => el.classList.toggle('scrolled', window.scrollY > 10);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [loggedIn]);
+
+  async function doLogin() {
+    const name = document.getElementById('inp-name')?.value.trim();
+    const table = document.getElementById('inp-table')?.value.trim();
+    const email = document.getElementById('inp-email')?.value.trim();
+    if (!name || !table || !email) return showToast('Please fill all fields');
+    if (!/\S+@\S+\.\S+/.test(email)) return showToast('Enter a valid email');
+    setLoginBusy(true);
+    try {
+      const data = await api('POST', { action: 'login', name, tableNumber: table, email });
+      const exp = Date.now() + 3600000;
+      localStorage.setItem('ato_session', JSON.stringify(data.session));
+      localStorage.setItem('ato_expiry', String(exp));
+      setSession(data.session); setExpiry(exp); setLoggedIn(true);
+      startTimer(exp);
+      setPage('menu');
+      loadMenu();
+    } catch (e) {
+      showToast(e.message || 'Login failed');
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
+  function navTo(p) {
+    setPage(p);
+    if (p === 'orders') fetchActiveOrders();
+    if (p === 'history') fetchHistory();
+    if (p === 'story') loadStory();
+  }
+
+  function updateCart(item, delta) {
+    setCart(c => {
+      const cur = c[item.name];
+      if (!cur && delta < 0) return c;
+      const qty = (cur?.qty || 0) + delta;
+      if (qty <= 0) { const n = {...c}; delete n[item.name]; return n; }
+      return { ...c, [item.name]: { item, qty } };
+    });
+  }
+
+  const cartItems = Object.values(cart);
+  const cartCount = cartItems.reduce((s, x) => s + x.qty, 0);
+  const cartTotal = cartItems.reduce((s, x) => s + x.item.price * x.qty, 0);
+
+  async function placeOrder() {
+    if (!cartItems.length || !session) return;
+    setPlacingOrder(true);
+    try {
+      const items = cartItems.map(x => ({ name: x.item.name, qty: x.qty, price: x.item.price }));
+      await api('POST', { action: 'placeOrder', sessionId: session.sessionId, items: JSON.stringify(items), total: String(cartTotal), tableNumber: session.tableNumber });
+      setCart({});
+      setCartOpen(false);
+      showToast('✓ Order placed successfully!');
+      navTo('orders');
+    } catch (e) {
+      showToast(e.message || 'Order failed');
+    } finally {
+      setPlacingOrder(false);
+    }
+  }
+
+  async function submitReviews() {
+    if (!reviewModal.order || !session) return;
+    setSubmittingReview(true);
+    try {
+      let items = []; try { items = JSON.parse(reviewModal.order.items); } catch {}
+      for (let i = 0; i < items.length; i++) {
+        const r = reviewRatings[i];
+        if (!r) continue;
+        const txt = (reviewTexts[i] || '').trim();
+        await api('POST', { action: 'submitReview', orderId: reviewModal.order.orderId, sessionId: session.sessionId, guestName: session.name, itemName: items[i].name, rating: r, review: txt });
+      }
+      const updated = [...reviewedOrders, reviewModal.order.orderId];
+      setReviewedOrders(updated);
+      localStorage.setItem('ato_reviewed', JSON.stringify(updated));
+      showToast('✓ Thank you for your feedback!');
+      setReviewModal({ open: false, order: null });
+      setReviewRatings({}); setReviewTexts({});
+      doPostReviewLogout();
+    } catch (e) {
+      showToast(e.message || 'Failed to submit');
+    } finally {
+      setSubmittingReview(false);
+    }
+  }
+
+  function skipReview() {
+    if (!reviewModal.order) return;
+    const updated = [...reviewedOrders, reviewModal.order.orderId];
+    setReviewedOrders(updated);
+    localStorage.setItem('ato_reviewed', JSON.stringify(updated));
+    setReviewModal({ open: false, order: null });
+    doPostReviewLogout();
+  }
+
+  function getTrackStep(status) {
+    if (status === 'Ready to serve') return 2;
+    if (status === 'Chef is cooking') return 1;
+    return 0;
+  }
+
+  const filteredMenu = (() => {
+    let items = catFilter === 'All' ? menu : menu.filter(i => i.category === catFilter);
+    if (search) {
+      const q = search.toLowerCase();
+      items = items.filter(i => i.name.toLowerCase().includes(q) || (i.category || '').toLowerCase().includes(q) || (i.description || '').toLowerCase().includes(q));
+    }
+    return items;
+  })();
+  const categories = ['All', ...Array.from(new Set(menu.map(i => i.category).filter(Boolean)))];
+
+  // ── RENDER ──
+  return React.createElement(React.Fragment, null,
+
+    // ── TOP NAV ──
+    loggedIn && React.createElement('nav', { className: 'top-nav' },
+      React.createElement('a', { className: 'brand-script', href: '#' }, 'Atelier'),
+      React.createElement('div', { className: 'nav-center' },
+        ['menu','orders','history','story'].map(p =>
+          React.createElement('button', { key: p, className: `nav-tab ${page === p ? 'active' : ''}`, onClick: () => navTo(p) },
+            p === 'menu' ? '◈ Menu' : p === 'orders' ? '◉ My Orders' : p === 'history' ? '◷ History' : '✦ Stories'
+          )
+        )
+      ),
+      React.createElement('div', { className: 'nav-right' },
+        session && React.createElement('div', { className: 'nav-welcome' },
+          'Welcome back, ', React.createElement('strong', null, session.name)
+        ),
+        session && React.createElement('span', { className: 'nav-table-chip' }, `TABLE ${session.tableNumber}`),
+        React.createElement('div', { className: `session-timer ${warn ? 'warn' : ''}` },
+          React.createElement('span', { className: 'timer-dot' }),
+          React.createElement('span', { className: 'timer-val' }, timeStr)
+        ),
+        React.createElement('button', {
+          className: 'cart-fab',
+          onClick: () => { setCartBump(true); setTimeout(() => setCartBump(false), 350); setCartOpen(true); }
+        },
+          '⌂ Cart',
+          cartCount > 0 && React.createElement('span', { className: 'cart-badge' }, cartCount)
+        )
+      )
+    ),
+
+    // ── LOGIN ──
+    page === 'login' && React.createElement('div', { className: 'login-page page-enter' },
+      React.createElement('div', { className: 'login-visual' },
+        React.createElement('img', { src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&q=90', alt: 'Restaurant ambiance', className: 'login-bg-img' }),
+        React.createElement('div', { className: 'login-overlay' }),
+        React.createElement('div', { className: 'login-quote-card' },
+          React.createElement('div', { className: 'quote-mark' }, '"'),
+          React.createElement('p', null, 'A journey of taste, crafted for the senses.'),
+          React.createElement('cite', null, '— Chef d\'Atelier')
+        )
+      ),
+      React.createElement('div', { className: 'login-panel' },
+        React.createElement('div', { className: 'login-inner' },
+          React.createElement('div', { className: 'logo-wrap' },
+            React.createElement('div', { className: 'logo-script' }, 'Atelier'),
+            React.createElement('div', { className: 'logo-eyebrow' }, 'Guest Experience')
+          ),
+          React.createElement('div', { className: 'login-heading' },
+            React.createElement('h1', null, 'Welcome to', React.createElement('br'), React.createElement('em', null, 'your table.')),
+            React.createElement('p', null, 'Confirm your seating to begin exploring our curated menu.')
+          ),
+          React.createElement('div', { className: 'form-field' },
+            React.createElement('label', null, 'Table Number'),
+            React.createElement('div', { className: 'input-wrap' },
+              React.createElement('input', { id: 'inp-table', type: 'number', placeholder: 'e.g. 12', min: '1', onKeyDown: e => e.key === 'Enter' && doLogin() })
+            )
+          ),
+          React.createElement('div', { className: 'form-field' },
+            React.createElement('label', null, 'Guest Name'),
+            React.createElement('div', { className: 'input-wrap' },
+              React.createElement('input', { id: 'inp-name', type: 'text', placeholder: 'Your name', onKeyDown: e => e.key === 'Enter' && doLogin() })
+            )
+          ),
+          React.createElement('div', { className: 'form-field' },
+            React.createElement('label', null, 'Email Address'),
+            React.createElement('div', { className: 'input-wrap' },
+              React.createElement('input', { id: 'inp-email', type: 'email', placeholder: 'you@email.com', onKeyDown: e => e.key === 'Enter' && doLogin() })
+            )
+          ),
+          React.createElement('button', { className: `btn-primary ${loginBusy ? 'loading' : ''}`, onClick: doLogin, disabled: loginBusy },
+            loginBusy
+              ? [React.createElement('span', { key: 's', className: 'btn-spinner' }), 'Opening menu…']
+              : ['Open Menu ', React.createElement('span', { key: 'a', className: 'btn-arrow' }, '→')]
+          ),
+          React.createElement('p', { className: 'login-assist' }, 'Need assistance? ', React.createElement('span', null, 'Call your server'))
+        )
+      )
+    ),
+
+    // ── MENU ──
+    page === 'menu' && React.createElement('div', { className: 'menu-page page-enter' },
+      React.createElement('div', { className: 'menu-hero' },
+        React.createElement('div', null,
+          React.createElement('div', { className: 'hero-eyebrow' }, '◈ Seasonal Collection'),
+          React.createElement('h1', { className: 'hero-title' }, 'Culinary', React.createElement('br'), React.createElement('em', null, 'Collection')),
+          React.createElement('p', { className: 'hero-sub' }, 'Curated dishes crafted with locally sourced ingredients and the heart of the hearth.')
+        ),
+        React.createElement('div', { className: 'search-box' },
+          React.createElement('span', { className: 'search-ico' }, '◎'),
+          React.createElement('input', { type: 'text', placeholder: 'Search the menu…', value: search, onChange: e => setSearch(e.target.value), className: 'search-inp' }),
+          search && React.createElement('button', { className: 'search-clear', onClick: () => setSearch('') }, '×')
+        )
+      ),
+      React.createElement('div', { className: 'cat-strip' },
+        categories.map(c =>
+          React.createElement('button', { key: c, className: `cat-pill ${catFilter === c ? 'active' : ''}`, onClick: () => setCatFilter(c) }, c)
+        )
+      ),
+      React.createElement('div', { className: 'menu-grid-wrap' },
+        menuLoading
+          ? React.createElement('div', { className: 'loading-state' }, React.createElement('div', { className: 'loader-ring' }), React.createElement('p', null, 'Curating your menu…'))
+          : filteredMenu.length === 0
+            ? React.createElement('div', { className: 'empty-state' }, React.createElement('div', { className: 'empty-ico' }, '◎'), React.createElement('p', null, 'No dishes found.'))
+            : React.createElement('div', { className: 'menu-grid' },
+                filteredMenu.map((item, idx) => {
+                  const agg = ratings[item.name];
+                  const avgRating = agg ? agg.sum / agg.count : 0;
+                  const inCart = cart[item.name];
+                  return React.createElement('div', { key: item.name, className: `menu-card ${!item.available ? 'unavailable' : ''}`, style: { animationDelay: `${idx * 35}ms` } },
+                    React.createElement('div', { className: 'card-img-wrap' },
+                      item.imageUrl
+                        ? React.createElement('img', { src: item.imageUrl, alt: item.name, className: 'card-img', loading: 'lazy',
+                            onError: e => { e.target.style.display = 'none'; e.target.nextSibling && (e.target.nextSibling.style.display = 'flex'); }
+                          })
+                        : null,
+                      React.createElement('div', { className: 'card-img-ph', style: { display: item.imageUrl ? 'none' : 'flex' } }, '🍽'),
+                      item.isVeg !== undefined && React.createElement('span', { className: `card-veg-dot ${item.isVeg ? 'veg' : 'non-veg'}` })
+                    ),
+                    React.createElement('div', { className: 'card-body' },
+                      React.createElement('div', { className: 'card-top-row' },
+                        React.createElement('div', { className: 'card-name' }, item.name),
+                        React.createElement('div', { className: 'card-price' }, `₹${item.price}`)
+                      ),
+                      item.description && React.createElement('p', { className: 'card-desc' }, item.description),
+                      agg && React.createElement('div', { className: 'card-rating' },
+                        React.createElement('div', { className: 'stars-row' },
+                          [1,2,3,4,5].map(s => React.createElement('span', { key: s, className: `star ${s <= Math.round(avgRating) ? 'filled' : ''}` }, '★'))
+                        ),
+                        React.createElement('span', { className: 'rating-val' }, avgRating.toFixed(1)),
+                        React.createElement('span', { className: 'rating-cnt' }, `(${agg.count})`)
+                      ),
+                      React.createElement('div', { className: `avail-tag ${item.available ? 'avail' : 'unavail'}` }, item.available ? '● Available' : '● Unavailable')
+                    ),
+                    React.createElement('div', { className: 'card-foot' },
+                      inCart
+                        ? React.createElement('div', { className: 'qty-ctrl' },
+                            React.createElement('button', { className: 'qty-btn minus', onClick: () => updateCart(item, -1) }, '−'),
+                            React.createElement('span', { className: 'qty-val' }, inCart.qty),
+                            React.createElement('button', { className: 'qty-btn plus', onClick: () => updateCart(item, 1) }, '+')
+                          )
+                        : React.createElement('button', { className: 'add-btn', disabled: !item.available,
+                            onClick: () => { updateCart(item, 1); setCartBump(true); setTimeout(() => setCartBump(false), 350); }
+                          },
+                          React.createElement('span', { className: 'add-plus' }, '+'), ' Add'
+                        ),
+                      React.createElement('span', { className: 'card-cat-tag' }, item.category)
+                    )
+                  );
+                })
+              )
+      )
+    ),
+
+    // ── ORDERS ──
+    page === 'orders' && React.createElement('div', { className: 'orders-page page-enter' },
+      React.createElement('div', { className: 'orders-layout' },
+        React.createElement('div', { className: 'orders-main' },
+          React.createElement('button', { className: 'back-btn', onClick: () => navTo('menu') }, '← Back to menu'),
+          React.createElement('div', { className: 'orders-header' },
+            React.createElement('div', { className: 'orders-title' }, 'My', React.createElement('br'), React.createElement('em', null, 'Orders')),
+            React.createElement('p', { className: 'orders-sub' }, 'Track your selections as our kitchen crafts them with care.')
+          ),
+          billSummary && React.createElement('div', { className: 'orders-total-banner' },
+            React.createElement('span', { className: 'otb-label' }, 'Running Total'),
+            React.createElement('span', { className: 'otb-total' }, `₹${billSummary.total.toFixed(0)}`)
+          ),
+          activeOrders.length === 0
+            ? React.createElement('div', { className: 'empty-state' },
+                React.createElement('div', { className: 'empty-ico' }, '◉'),
+                React.createElement('p', null, 'No active orders yet.', React.createElement('br'), 'Browse the menu to get started.')
+              )
+            : activeOrders.map(order => {
+                let items = []; try { items = JSON.parse(order.items); } catch {}
+                const statuses = itemStatuses[order.orderId] || {};
+                const orderTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+                return React.createElement('div', { key: order.orderId, className: 'order-card' },
+                  React.createElement('div', { className: 'oc-head' },
+                    React.createElement('div', null,
+                      React.createElement('div', { className: 'oc-label' }, 'Order ID'),
+                      React.createElement('div', { className: 'oc-id' }, esc(order.orderId))
+                    ),
+                    React.createElement('div', { className: 'oc-total' }, `₹${orderTotal.toFixed(0)}`)
+                  ),
+                  items.map(item => {
+                    const status = statuses[item.name] || 'Order placed';
+                    const step = getTrackStep(status);
+                    const cls = status === 'Ready to serve' ? 'ready' : status === 'Chef is cooking' ? 'cooking' : 'placed';
+                    return React.createElement('div', { key: item.name },
+                      React.createElement('div', { className: 'item-row' },
+                        React.createElement('div', { className: 'item-thumb' },
+                          item.imageUrl ? React.createElement('img', { src: item.imageUrl, alt: item.name }) : '🍽'
+                        ),
+                        React.createElement('div', { className: 'item-info' },
+                          React.createElement('div', { className: 'item-name' }, esc(item.name)),
+                          React.createElement('div', { className: 'item-qty' }, `× ${item.qty}`)
+                        ),
+                        React.createElement('div', { className: 'item-price' }, `₹${(item.price * item.qty).toFixed(0)}`),
+                        React.createElement('span', { className: `status-badge ${cls}` },
+                          status === 'Ready to serve' ? '✅ Ready' : status === 'Chef is cooking' ? '🍳 Cooking' : '📋 Placed'
+                        )
+                      ),
+                      React.createElement('div', { className: 'tracking-bar', style: { padding: '4px 0 10px 64px' } },
+                        ['Placed','Cooking','Ready'].map((lbl, i) =>
+                          React.createElement(React.Fragment, { key: lbl },
+                            React.createElement('div', { className: 'track-step' },
+                              React.createElement('div', { className: `track-dot ${step >= i ? (step === i ? 'active' : 'done') : ''}` }),
+                              React.createElement('div', { className: `track-label ${step === i ? 'active' : ''}` }, lbl)
+                            ),
+                            i < 2 && React.createElement('div', { className: `track-line ${step > i ? 'done' : ''}` })
+                          )
+                        )
+                      )
+                    );
+                  })
+                );
+              })
+        ),
+        billSummary && React.createElement('div', { className: 'bill-panel' },
+          React.createElement('div', { className: 'bill-header' },
+            React.createElement('span', { className: 'bill-table' }, `Table ${session?.tableNumber}`),
+            React.createElement('span', { className: 'bill-ico' }, '🧾')
+          ),
+          React.createElement('div', { className: 'bill-items' },
+            billSummary.items.map((item, i) =>
+              React.createElement('div', { key: i, className: 'bill-row' },
+                React.createElement('span', { className: 'bill-name' }, `${esc(item.name)} ×${item.qty}`),
+                React.createElement('span', { className: 'bill-amt' }, `₹${(item.price * item.qty).toFixed(0)}`)
+              )
+            )
+          ),
+          React.createElement('div', { className: 'bill-divider' }),
+          React.createElement('div', { className: 'bill-subtotal' }, React.createElement('span', null, 'Subtotal'), React.createElement('span', null, `₹${billSummary.total.toFixed(0)}`)),
+          React.createElement('div', { className: 'bill-tax' }, React.createElement('span', null, 'Tax (5%)'), React.createElement('span', null, `₹${(billSummary.total * 0.05).toFixed(0)}`)),
+          React.createElement('div', { className: 'bill-total' }, React.createElement('span', null, 'Total'), React.createElement('span', null, `₹${(billSummary.total * 1.05).toFixed(0)}`)),
+          React.createElement('button', { className: 'btn-check' }, '🧾 Request Check'),
+          React.createElement('p', { className: 'gratuity-note' }, 'Gratuity not included')
+        )
+      )
+    ),
+
+    // ── HISTORY ──
+    page === 'history' && React.createElement('div', { className: 'section-wrap page-enter' },
+      React.createElement('div', { className: 'section-wrap-inner' },
+        React.createElement('button', { className: 'back-btn', onClick: () => navTo('menu') }, '← Menu'),
+        React.createElement('h2', { className: 'section-title' }, 'Order ', React.createElement('em', null, 'History')),
+        histLoading
+          ? React.createElement('div', { className: 'loading-state' }, React.createElement('div', { className: 'loader-ring' }), React.createElement('p', null, 'Loading history…'))
+          : history.length === 0
+            ? React.createElement('div', { className: 'empty-state' }, React.createElement('div', { className: 'empty-ico' }, '◷'), React.createElement('p', null, 'No completed orders yet.'))
+            : history.map(order => {
+                let items = []; try { items = JSON.parse(order.items); } catch {}
+                const alreadyReviewed = reviewedOrders.includes(order.orderId);
+                return React.createElement('div', { key: order.orderId, className: 'hist-card' },
+                  React.createElement('div', { className: 'hist-head' },
+                    React.createElement('div', null,
+                      React.createElement('div', { className: 'hist-id' }, esc(order.orderId)),
+                      React.createElement('div', { className: 'hist-date' }, order.timestamp ? new Date(order.timestamp).toLocaleString() : '—')
+                    ),
+                    React.createElement('span', { className: 'paid-pill' }, '✓ Paid')
+                  ),
+                  React.createElement('div', { className: 'hist-items' },
+                    items.map((item, i) =>
+                      React.createElement('div', { key: i, className: 'hist-row' },
+                        React.createElement('span', null, `${esc(item.name)} ×${item.qty}`),
+                        React.createElement('span', null, `₹${(item.price * item.qty).toFixed(0)}`)
+                      )
+                    )
+                  ),
+                  React.createElement('div', { className: 'hist-total' },
+                    React.createElement('span', null, 'Total Paid'),
+                    React.createElement('span', null, `₹${order.total || 0}`)
+                  ),
+                  React.createElement('button', {
+                    className: `review-prompt-btn ${alreadyReviewed ? 'done' : ''}`,
+                    onClick: () => { if (!alreadyReviewed) setReviewModal({ open: true, order }); },
+                    disabled: alreadyReviewed
+                  }, alreadyReviewed ? '✓ Reviewed — Thank you!' : '⭐ Leave a review')
+                );
+              })
+      )
+    ),
+
+    // ── STORY PAGE ──
+    page === 'story' && (() => {
+      const types = ['All', 'post', 'event', 'notice', 'photo'];
+      const filtered = storyFilter === 'All' ? storyPosts : storyPosts.filter(p => p.type === storyFilter);
+      function fmtStoryDate(ts) {
+        try {
+          return new Date(ts).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+        } catch { return ''; }
+      }
+      const typeLabels = { post:'Post', event:'Event', notice:'Notice', photo:'Photo', All:'All' };
+      const typeIcos = { post:'◈', event:'◉', notice:'⚠', photo:'◎', All:'✦' };
+      return React.createElement('div', { className:'story-page page-enter' },
+        React.createElement('div', { className:'story-hero' },
+          React.createElement('div', { className:'story-hero-eyebrow' }, '✦ From Our Kitchen'),
+          React.createElement('h1', { className:'story-hero-title' }, 'Stories &', React.createElement('br'), React.createElement('em', null, 'Moments')),
+          React.createElement('p', { className:'story-hero-sub' }, 'Blog posts, events, notices and snapshots — straight from the Atelier team to you.')
+        ),
+        React.createElement('div', { className:'story-filter-strip' },
+          types.map(t =>
+            React.createElement('button', { key:t, className:`story-pill ${storyFilter===t?'active':''}`, onClick:()=>setStoryFilter(t) },
+              `${typeIcos[t]} ${typeLabels[t]}`
+            )
+          )
+        ),
+        storyLoading
+          ? React.createElement('div', { className:'story-empty' }, React.createElement('div', { className:'loader-ring' }), React.createElement('p', null, 'Loading stories…'))
+          : filtered.length === 0
+            ? React.createElement('div', { className:'story-empty' },
+                React.createElement('div', { className:'story-empty-ico' }, '◎'),
+                React.createElement('p', null, storyFilter === 'All' ? 'No stories posted yet. Check back soon!' : `No ${storyFilter}s yet.`)
+              )
+            : React.createElement('div', { className:'story-masonry' },
+                filtered.map((post, i) => {
+                  const hasImg = !!post.imageUrl;
+                  const isPhotoOnly = hasImg && !post.title && !post.content;
+                  const typeCls = { post:'sc-type-post', event:'sc-type-event', notice:'sc-type-notice', photo:'sc-type-photo' }[post.type] || 'sc-type-post';
+                  const tags = post.tags ? String(post.tags).split(',').map(t=>t.trim()).filter(Boolean) : [];
+                  return React.createElement('div', { key:post.storyId, className:`sc ${post.pinned?'pinned':''} ${isPhotoOnly?'photo-only':''}` },
+                    hasImg && React.createElement('div', { className:'sc-img-wrap' },
+                      React.createElement('img', { src:post.imageUrl, alt:post.title||'Story image', className:'sc-img', loading:'lazy', onError:e=>{e.target.parentElement.style.display='none';} }),
+                      React.createElement('span', { className:`sc-type-badge ${typeCls}` }, typeLabels[post.type]||post.type),
+                      post.pinned && React.createElement('span', { className:'sc-pin' }, '📌')
+                    ),
+                    (post.title || post.content || tags.length > 0) && React.createElement('div', { className:'sc-body' },
+                      !hasImg && React.createElement('span', { className:`sc-type-badge ${typeCls}`, style:{position:'static',display:'inline-block',marginBottom:8} }, typeLabels[post.type]||post.type),
+                      !hasImg && post.pinned && React.createElement('span', null, ' 📌'),
+                      post.timestamp && React.createElement('div', { className:'sc-date' }, fmtStoryDate(post.timestamp)),
+                      post.title && React.createElement('h3', { className:'sc-title' }, esc(post.title)),
+                      post.content && React.createElement('p', { className:'sc-content' }, esc(post.content)),
+                      tags.length > 0 && React.createElement('div', { className:'sc-tags' },
+                        tags.map((t,j) => React.createElement('span', { key:j, className:'sc-tag' }, t))
+                      )
+                    )
+                  );
+                })
+              )
+      );
+    })(),
+
+    // ── CART DRAWER ──
+    React.createElement('div', { className: `cart-overlay ${cartOpen ? 'open' : ''}`, onClick: () => setCartOpen(false) }),
+    React.createElement('div', { className: `cart-drawer ${cartOpen ? 'open' : ''}` },
+      React.createElement('div', { className: 'drawer-head' },
+        React.createElement('h3', null, 'Your Selections'),
+        React.createElement('button', { className: 'close-x', onClick: () => setCartOpen(false) }, '✕')
+      ),
+      React.createElement('div', { className: 'drawer-body' },
+        cartItems.length === 0
+          ? React.createElement('div', { className: 'cart-empty' },
+              React.createElement('div', { className: 'cart-empty-ico' }, '🛍'),
+              React.createElement('p', null, 'Your cart is empty.', React.createElement('br'), 'Add items from the menu.')
+            )
+          : cartItems.map(x =>
+              React.createElement('div', { key: x.item.name, className: 'cart-row' },
+                React.createElement('div', { className: 'cr-info' },
+                  React.createElement('div', { className: 'cr-name' }, x.item.name),
+                  React.createElement('div', { className: 'cr-sub' }, `₹${x.item.price} each`)
+                ),
+                React.createElement('div', { className: 'qty-ctrl' },
+                  React.createElement('button', { className: 'qty-btn minus', onClick: () => updateCart(x.item, -1) }, '−'),
+                  React.createElement('span', { className: 'qty-val' }, x.qty),
+                  React.createElement('button', { className: 'qty-btn plus', onClick: () => updateCart(x.item, 1) }, '+')
+                ),
+                React.createElement('div', { className: 'cr-price' }, `₹${(x.item.price * x.qty).toFixed(0)}`)
+              )
+            )
+      ),
+      React.createElement('div', { className: 'drawer-foot' },
+        React.createElement('div', { className: 'cart-total-row' },
+          React.createElement('span', null, 'Total'),
+          React.createElement('span', { className: 'total-val' }, `₹${cartTotal.toFixed(0)}`)
+        ),
+        React.createElement('button', {
+          className: `btn-place ${placingOrder ? 'loading' : ''}`,
+          disabled: cartItems.length === 0 || placingOrder,
+          onClick: placeOrder
+        },
+          placingOrder
+            ? [React.createElement('span', { key: 's', className: 'btn-spinner' }), 'Placing order…']
+            : 'Place Order →'
+        )
+      )
+    ),
+
+    // ── REVIEW MODAL ──
+    reviewModal.open && reviewModal.order && (() => {
+      let items = []; try { items = JSON.parse(reviewModal.order.items); } catch {}
+      return React.createElement('div', { className: 'modal-bg open' },
+        React.createElement('div', { className: 'review-modal' },
+          React.createElement('div', { className: 'rm-eyebrow' }, '✓ Payment Confirmed'),
+          React.createElement('h3', { className: 'rm-title' }, 'How was your experience?'),
+          React.createElement('p', { className: 'rm-sub' }, 'Your feedback helps us craft better experiences.'),
+          React.createElement('div', { className: 'rm-items-list' },
+            items.map((item, i) =>
+              React.createElement('div', { key: i, className: 'rm-item-block' },
+                React.createElement('div', { className: 'rm-item-name' }, esc(item.name)),
+                React.createElement('div', { className: 'rm-stars' },
+                  [1,2,3,4,5].map(s =>
+                    React.createElement('button', { key: s, className: `rm-star ${reviewRatings[i] >= s ? 'lit' : ''}`, onClick: () => setReviewRatings(r => ({ ...r, [i]: s })) }, '★')
+                  )
+                ),
+                React.createElement('textarea', {
+                  className: 'rm-textarea', placeholder: 'Tell us about this dish… (optional)', rows: 2,
+                  value: reviewTexts[i] || '', onChange: e => setReviewTexts(t => ({ ...t, [i]: e.target.value }))
+                })
+              )
+            )
+          ),
+          React.createElement('div', { className: 'rm-actions' },
+            React.createElement('button', { className: 'btn-skip', onClick: skipReview }, 'Maybe later'),
+            React.createElement('button', { className: 'btn-submit-review', onClick: submitReviews, disabled: submittingReview },
+              submittingReview ? 'Submitting…' : 'Share Feedback →'
+            )
+          )
+        )
+      );
+    })(),
+
+    // ── GOODBYE MODAL ──
+    showGoodbye && React.createElement('div', { className: 'modal-bg open' },
+      React.createElement('div', { className: 'goodbye-modal' },
+        React.createElement('div', { className: 'goodbye-icon' }, '🌸'),
+        React.createElement('h3', null, 'Thank you for dining with us!'),
+        React.createElement('p', null, 'We hope to welcome you back soon. Have a wonderful day!'),
+        React.createElement('div', { className: 'goodbye-dots' },
+          React.createElement('div', { className: 'goodbye-dot' }),
+          React.createElement('div', { className: 'goodbye-dot' }),
+          React.createElement('div', { className: 'goodbye-dot' })
+        )
+      )
+    ),
+
+    // ── EXPIRED MODAL ──
+    expired && React.createElement('div', { className: 'modal-bg open' },
+      React.createElement('div', { className: 'session-modal' },
+        React.createElement('div', { className: 'session-modal-icon' }, '⏰'),
+        React.createElement('h3', null, 'Session Expired'),
+        React.createElement('p', null, 'Your 1-hour session has ended. Please log in again to continue ordering.'),
+        React.createElement('button', { className: 'btn-primary', onClick: doLogout }, 'Log in again →')
+      )
+    ),
+
+    // ── TOAST ──
+    React.createElement('div', { className: `toast-bar ${toast.show ? 'show' : ''}` }, toast.msg)
+  );
+}
+
+createRoot(document.getElementById('root')).render(React.createElement(React.StrictMode, null, React.createElement(App)));
+</script>
+</body>
+</html>
